@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ligne B2">
+<meta name="theme-color" content="#1b3a86">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Ligne B2</title>
+<meta name="claude:search" content="Ligne B2 is a spaced-repetition French trainer, in the spirit of Anki, for moving from B1 to B2. You review adaptive cards (vocabulary, connectors, grammar, idioms, false friends, conjugation), play a 60-second speed round, take dictations and get essays corrected. It can be installed as a Mac or Windows app with a Dock badge for due cards. It is styled like the Paris Métro: white tiled walls, a blue enamel station sign and a magenta line map showing progress toward B2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d111a);--ink:light-dark(#141821,#eef1f7);--mut:light-dark(#5b6271,#9ba4b6);--card:light-dark(#fff,#161c28);--soft:light-dark(#f2f4f8,#1b2231);--line:light-dark(#e2e5eb,#283044);--tile:light-dark(#f4f6f9,#111724);--grout:light-dark(#e1e5ec,#1c2433);--glaze:light-dark(rgb(255 255 255/.85),rgb(255 255 255/.025));--blue:#1b3a86;--mag:#cf009e;--magsoft:light-dark(#fce4f5,#3b1131);--ok:light-dark(#08845a,#3fd39a);--oksoft:light-dark(#e1f5ec,#11301f);--bad:light-dark(#d02638,#ff6b78);--badsoft:light-dark(#fde7e9,#3a151b);--warn:light-dark(#a85800,#ffb04a);--warnsoft:light-dark(#fff0db,#38270f);--sh:light-dark(0 10px 30px rgb(20 30 60/.10),0 10px 30px rgb(0 0 0/.45))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.tiles{background-color:var(--tile);background-image:radial-gradient(ellipse 50% 60% at 50% 35%,var(--glaze),transparent 75%),linear-gradient(var(--grout) 2px,transparent 2px),linear-gradient(90deg,var(--grout) 2px,transparent 2px);background-size:64px 32px}
+.view{display:none}.view.on{display:block}
+.sa [data-v=atelier],.sa .mode.atl{display:none!important}.sa .modes{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:760px){.sa .modes{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{padding-top:env(safe-area-inset-top)}.top .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 24px/1 "Barlow Semi Condensed",sans-serif;flex:none}
+.roundel{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--mag);color:#fff;font:700 15px/1 "Barlow Semi Condensed",sans-serif;flex:none}
+#nav{display:flex;gap:4px;margin-left:8px}
+#nav a{color:#dfe6ff;text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:600;display:flex;align-items:center;gap:7px}
+#nav a:hover{background:rgb(255 255 255/.1)}
+#nav a.on{background:#fff;color:var(--blue)}
+#nav svg{width:19px;height:19px}
+.me{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}
+.pill{display:flex;align-items:center;gap:6px;background:rgb(255 255 255/.12);border-radius:99px;padding:5px 12px 5px 9px;font-weight:700}
+.pill svg{width:18px;height:18px}
+.ring{--p:0;width:38px;height:38px;border-radius:50%;background:conic-gradient(var(--mag) calc(var(--p)*1%),rgb(255 255 255/.18) 0);display:grid;place-items:center;flex:none}
+.ring::after{content:attr(data-t);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);font:700 11px/1 Barlow,sans-serif}
+.sync{width:9px;height:9px;border-radius:50%;background:#8a96b8;flex:none}
+.sync.ok{background:#4ee0a5}.sync.err{background:#ff6b78}
+.inst{display:flex;align-items:center;gap:7px;border:0;background:#fff;color:var(--blue);border-radius:99px;padding:7px 14px;font-weight:700;min-height:38px;box-shadow:0 0 0 0 rgb(255 255 255/.5);animation:glow 2.4s ease-out 3}
+.inst[hidden]{display:none}.inst svg{width:18px;height:18px}.inst:hover{background:#fce4f5}
+@keyframes glow{60%{box-shadow:0 0 0 10px rgb(255 255 255/0)}}
+.app .top{-webkit-app-region:drag;app-region:drag}.app .top a,.app .top button,.app .top .pill,.app .top .ring,.app #nav{-webkit-app-region:no-drag;app-region:no-drag}
+.mac .top .wrap{padding-left:max(88px,clamp(16px,4vw,32px))}
+@media(max-width:760px){
+ .inst span{display:none}.inst{padding:7px 10px}
+ #nav{position:fixed;left:0;right:0;bottom:0;margin:0;background:var(--blue);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30;box-shadow:0 -6px 20px rgb(0 0 0/.15)}
+ #nav a{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px;min-width:56px}
+ body{padding-bottom:76px}
+ .brand span:last-child{display:none}
+}
+</style>
+<header class="top">
+ <div class="wrap">
+  <a class="brand" href="#accueil"><span class="roundel">B2</span><span>Ligne B2</span></a>
+  <nav id="nav">
+   <a href="#accueil" data-v="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+   <a href="#eclair" data-v="eclair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Éclair</a>
+   <a href="#dictee" data-v="dictee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 11v2"/></svg>Dictée</a>
+   <a href="#atelier" data-v="atelier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Atelier</a>
+   <a href="#progres" data-v="progres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progrès</a>
+  </nav>
+  <div class="me">
+   <button class="inst" id="inst" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>Installer l'app</span></button>
+   <span class="pill" title="Série de jours"><svg viewBox="0 0 24 24" fill="#ff9ed9"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4-1-6 1-9.5z"/></svg><span id="streak">0</span></span>
+   <span class="ring" id="goal" data-t="0%" title="Objectif du jour"></span>
+   <span class="sync" id="sync" title="Sauvegarde locale"></span>
+  </div>
+ </div>
+</header>
+
+<main>
+<!-- ================= ACCUEIL ================= -->
+<style>
+.hero{padding:clamp(24px,4vw,44px) 0 clamp(28px,4vw,48px);border-bottom:1px solid var(--line)}
+.hero-in{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+@media(max-width:900px){.hero-in{grid-template-columns:minmax(0,1fr)}}
+.dir{margin:0 0 12px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:8px}
+.dir .roundel{width:26px;height:26px;font-size:13px}
+.plaque{display:inline-block;max-width:100%;background:var(--blue);color:#fff;border-radius:14px;padding:.32em .7em .36em;box-shadow:inset 0 0 0 5px var(--blue),inset 0 0 0 7px rgb(255 255 255/.92),var(--sh);font:700 clamp(32px,6.4vw,60px)/1 "Barlow Semi Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
+#line{display:block;width:100%;height:210px;margin-top:6px;color:var(--ink)}
+.next{margin:0;font-size:17px}.next b{color:var(--mag)}
+.cta{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:24px;border:1px solid var(--line)}
+.cta h2{font-size:30px;margin-bottom:14px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.nums div{background:var(--soft);border-radius:14px;padding:12px}
+.nums b{display:block;font:700 34px/1 "Barlow Semi Condensed",sans-serif}
+.nums span{font-size:14px;color:var(--mut)}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:700;background:var(--soft);min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover{filter:brightness(.97)}
+a.btn{color:var(--ink)}a.btn.primary,a.btn.blue{color:#fff}
+.btn.primary{background:var(--mag);color:#fff}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;border:2px solid var(--line)}
+.btn.xl{width:100%;font-size:20px;padding:16px 20px;border-radius:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.small{font-size:14px;color:var(--mut);margin:10px 0 0}
+.sec{font-size:28px;margin:40px 0 16px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.modes{grid-template-columns:minmax(0,1fr)}}
+.mode{border-radius:20px;padding:22px;text-decoration:none;color:var(--mi);background:var(--mc);display:flex;flex-direction:column;gap:6px;min-height:150px;position:relative;overflow:hidden;transition:transform .15s}
+.mode:hover{transform:translateY(-3px)}
+.mode h3{font-size:30px}
+.mode p{margin:0;max-width:30ch;opacity:.9}
+.mode svg.ic{position:absolute;right:-10px;bottom:-14px;width:120px;height:120px;opacity:.22}
+.mode .k{margin-top:auto;font-weight:700;font-size:14px}
+.decks{display:grid;gap:10px}
+.deck{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,220px) auto;align-items:center;gap:16px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.deck .roundel{width:42px;height:42px;font-size:19px;background:var(--dc);color:var(--di)}
+.deck h3{font-size:22px}
+.deck .sub{font-size:14px;color:var(--mut)}
+.deck.off{opacity:.5}
+.bar{height:10px;border-radius:99px;background:var(--soft);display:flex;overflow:hidden}
+.bar i{display:block;height:100%}
+@media(max-width:640px){.deck{grid-template-columns:auto minmax(0,1fr) auto}.deck .bar{grid-column:1/-1;order:9}}
+.sw{position:relative;width:48px;height:28px;flex:none}
+.sw input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0;width:100%;height:100%}
+.sw span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.2s;pointer-events:none}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgb(0 0 0/.3)}
+.sw input:checked+span{background:var(--mag)}
+.sw input:checked+span::after{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:3px solid var(--mag);outline-offset:2px}
+.addw{margin-top:14px;border:1px dashed var(--line);border-radius:16px;padding:14px 16px}
+.addw summary{cursor:pointer;font-weight:700}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;margin-top:12px}
+@media(max-width:760px){.form{grid-template-columns:minmax(0,1fr)}}
+.in{width:100%;font-size:16px;padding:11px 13px;border-radius:12px;border:2px solid var(--line);background:var(--card);min-height:44px}
+.in:focus{border-color:var(--mag);outline:none}
+.foot{margin:48px 0 32px;color:var(--mut);font-size:14px}
+</style>
+<section class="view" id="v-accueil">
+ <div class="hero tiles">
+  <div class="wrap hero-in">
+   <div>
+    <p class="dir"><span class="roundel">4</span>Ligne 4 · direction B2 · station actuelle</p>
+    <div class="plaque" id="plaque">Châtelet</div>
+    <svg id="line" role="img" aria-label="Plan de ligne : progression de B1 vers B2"></svg>
+    <p class="next" id="next">Chargement du cours…</p>
+   </div>
+   <div class="cta">
+    <h2>Session du jour</h2>
+    <div class="nums">
+     <div><b id="n-due">0</b><span>à réviser</span></div>
+     <div><b id="n-new">0</b><span>nouvelles</span></div>
+     <div><b id="n-xp">0</b><span>XP aujourd'hui</span></div>
+    </div>
+    <button class="btn primary xl" id="go" disabled>Commencer</button>
+    <p class="small" id="go-sub">Répétition espacée FSRS : chaque carte revient juste avant que tu l'oublies.</p>
+   </div>
+  </div>
+ </div>
+ <div class="wrap">
+  <h2 class="sec">Modes de jeu</h2>
+  <div class="modes">
+   <a class="mode" href="#eclair" style="--mc:#FFCD00;--mi:#1d1a00"><h3>Éclair</h3><p>60 secondes, combos jusqu'à ×4. Les mots ratés partent en révision.</p><span class="k" id="best-e">Record : 0</span><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></a>
+   <a class="mode" href="#dictee" style="--mc:#6EC4E8;--mi:#05263a"><h3>Dictée</h3><p>Écoute une phrase, écris-la. Chaque mot est vérifié, accents compris.</p><span class="k" id="best-d">6 phrases par série</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 11v2"/></svg></a>
+   <a class="mode atl" href="#atelier" style="--mc:var(--blue);--mi:#fff"><h3>Atelier</h3><p>Rédige un texte type DELF B2. Claude le corrige, le note et t'explique chaque erreur.</p><span class="k">Correction par Claude</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></a>
+  </div>
+  <h2 class="sec">Lignes</h2>
+  <div class="decks" id="decks"></div>
+  <details class="addw">
+   <summary>Ajouter un mot à « Mes mots »</summary>
+   <form class="form" id="addf">
+    <input class="in" id="add-fr" placeholder="Mot français (ex. la pénurie)" required>
+    <input class="in" id="add-en" placeholder="Sens en anglais" required>
+    <input class="in" id="add-ex" placeholder="Phrase d'exemple (facultatif)">
+    <button class="btn blue" type="submit">Ajouter</button>
+   </form>
+  </details>
+  <p class="foot">Ligne B2 · <span id="tot">0</span> cartes · progression sauvegardée <span id="savewhere">sur cet appareil</span>.</p>
+ </div>
+</section>
+
+<!-- ================= RÉVISION ================= -->
+<style>
+#v-revision{background:var(--tile);min-height:calc(100vh - 60px)}
+.sbar{display:flex;align-items:center;gap:14px;padding:16px 0}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;flex:none}
+.x svg{width:20px;height:20px}
+.track{flex:1;margin:0 11px;height:12px;border-radius:99px;background:var(--magsoft);position:relative}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--mag);transition:width .35s}
+.track .dot{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:5px solid var(--mag);transition:left .35s;box-shadow:0 0 0 6px rgb(207 0 158/.18)}
+.combo{font:700 20px/1 "Barlow Semi Condensed",sans-serif;padding:8px 12px;border-radius:12px;background:var(--card);box-shadow:var(--sh);min-width:62px;text-align:center;flex:none}
+.combo.hot{background:var(--mag);color:#fff;animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.2)}}
+.stage{max-width:720px;margin:0 auto;padding:8px 0 40px;position:relative}
+.qcard{background:var(--card);border-radius:24px;box-shadow:var(--sh);border-top:10px solid var(--dc,var(--mag));padding:22px clamp(18px,4vw,34px) 26px;animation:in .28s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.qcard.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;font-size:14px;color:var(--mut);font-weight:600}
+.qhead .roundel{width:30px;height:30px;font-size:14px;background:var(--dc);color:var(--di)}
+.qhead .lbl{color:var(--ink);font-weight:700}
+.big{font:700 clamp(36px,7.5vw,60px)/1.05 "Barlow Semi Condensed",sans-serif;overflow-wrap:anywhere}
+.big.md{font-size:clamp(28px,5.4vw,42px)}
+.say{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;background:var(--magsoft);color:var(--mag);vertical-align:middle;margin-left:8px;flex:none}
+.say svg{width:22px;height:22px}
+.say.on{background:var(--mag);color:#fff}
+.say.sm{width:34px;height:34px;margin-left:4px}.say.sm svg{width:17px;height:17px}
+.prow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;font:600 13px/1 Barlow,sans-serif;padding:5px 9px;border-radius:99px;background:var(--soft);color:var(--mut);vertical-align:middle}
+.mean{font-size:22px;margin:10px 0 0;font-weight:500}
+.sent{font-size:clamp(21px,3.6vw,27px);line-height:1.45;margin:6px 0 0;font-weight:500}
+.sent mark,.exs mark{background:var(--magsoft);color:inherit;padding:0 .18em;border-radius:6px;font-weight:700}
+.blank{display:inline-block;width:var(--w);border-bottom:3px solid var(--mag);height:1em;vertical-align:-.1em;margin:0 .1em}
+.hint{margin:12px 0 0;color:var(--mut);font-size:17px}
+.exs{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--soft)}
+.exs p{margin:0}.exs .tr{color:var(--mut);font-size:15px;margin-top:4px}
+.note{margin:12px 0 0;font-size:15px;padding-left:12px;border-left:4px solid var(--dc,var(--mag))}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+@media(max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;font-size:18px;font-weight:600;min-height:60px;transition:border-color .15s,background .15s,transform .1s}
+.opt:hover:not(:disabled){border-color:var(--mag)}
+.opt:active:not(:disabled){transform:scale(.98)}
+.opt .n{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--soft);font-size:13px;color:var(--mut);flex:none}
+.opt.good{border-color:var(--ok);background:var(--oksoft)}
+.opt.bad{border-color:var(--bad);background:var(--badsoft)}
+.opt:disabled{cursor:default}
+.typ{margin-top:22px}
+.typ .in{font-size:22px;padding:14px 16px;border-radius:16px}
+.typ .in.good{border-color:var(--ok);background:var(--oksoft)}
+.typ .in.near{border-color:var(--warn);background:var(--warnsoft)}
+.typ .in.bad{border-color:var(--bad);background:var(--badsoft)}
+.acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acc button{border:1px solid var(--line);background:var(--soft);border-radius:10px;min-width:38px;min-height:40px;font-size:17px;font-weight:600;padding:0 6px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acts .grow{margin-left:auto}
+@media(max-width:560px){.acts .btn{flex:1 1 auto}}
+.fb{margin-top:16px;background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:20px clamp(18px,4vw,30px);border-left:8px solid var(--fc);animation:in .25s ease-out}
+.fb h3{font-size:28px;color:var(--fc)}
+.fb .ans{margin:10px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fb .ans b{font:700 28px/1.1 "Barlow Semi Condensed",sans-serif}
+.fb .yours{color:var(--mut);text-decoration:line-through;font-size:17px}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.gr{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:9px 6px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:58px}
+.gr small{font-weight:500;color:var(--mut);font-size:13px}
+.gr.sug{background:var(--gc);border-color:var(--gc);color:#fff}
+.gr.sug small{color:rgb(255 255 255/.85)}
+.gr:hover{border-color:var(--gc)}
+.kbd{font-size:13px;color:var(--mut);margin-top:10px;text-align:center}
+.xpf{position:absolute;right:24px;top:20px;font:700 26px/1 "Barlow Semi Condensed",sans-serif;color:var(--mag);pointer-events:none;animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translateY(-46px);opacity:0}}
+.explain{margin-top:14px;white-space:pre-wrap;background:var(--magsoft);border-radius:14px;padding:14px 16px;font-size:16px}
+.ptab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.ptab div{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:15px}
+.ptab div.cur{background:var(--magsoft);font-weight:700}
+.ptab span{color:var(--mut)}
+.done{text-align:center;padding:30px 0 10px}
+.done .plaque{font-size:clamp(40px,9vw,76px)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh);border:1px solid var(--line);text-align:left}
+.kpi b{display:block;font:700 40px/1 "Barlow Semi Condensed",sans-serif}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi.m b{color:var(--mag)}
+.empty{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:28px;text-align:center}
+</style>
+<section class="view" id="v-revision">
+ <div class="wrap">
+  <div class="sbar">
+   <button class="x" id="quit" aria-label="Quitter la session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+   <div class="track" aria-hidden="true"><div class="fill" id="pfill"></div><div class="dot" id="pdot"></div></div>
+   <div class="combo" id="combo" title="Combo">×0</div>
+  </div>
+  <div class="stage" id="stage"></div>
+ </div>
+</section>
+
+<!-- ================= ÉCLAIR ================= -->
+<style>
+#v-eclair{background:#FFCD00;color:#1d1a00;min-height:calc(100vh - 60px)}
+#v-eclair .wrap{max-width:820px;padding-top:24px;padding-bottom:40px}
+.etop{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:12px}
+.escore{font:700 clamp(56px,12vw,96px)/.9 "Barlow Semi Condensed",sans-serif}
+.emeta{text-align:right;font-weight:700;font-size:18px}
+.emult{display:inline-block;background:#1d1a00;color:#FFCD00;border-radius:12px;padding:6px 12px;font:700 24px/1 "Barlow Semi Condensed",sans-serif}
+.etime{height:14px;border-radius:99px;background:rgb(0 0 0/.12);overflow:hidden;margin-bottom:18px}
+.etime i{display:block;height:100%;background:#1d1a00;width:100%}
+#v-eclair .qcard{color:var(--ink)}
+.ebig{text-align:center;padding:40px 0}
+.ebig h1{font-size:clamp(56px,12vw,110px)}
+.ebig p{font-size:20px;max-width:46ch;margin:14px auto 26px}
+.miss{display:grid;gap:8px;margin-top:16px}
+.miss div{background:rgb(255 255 255/.55);border-radius:12px;padding:10px 14px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.btn.dark{background:#1d1a00;color:#FFCD00}
+</style>
+<section class="view" id="v-eclair"><div class="wrap" id="eclair"></div></section>
+
+<!-- ================= DICTÉE ================= -->
+<style>
+#v-dictee .wrap{max-width:820px;padding-top:28px;padding-bottom:48px}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.dhead h1{font-size:clamp(36px,6vw,52px)}
+.dplay{display:flex;gap:14px;align-items:center;justify-content:center;margin:10px 0 22px}
+.bigplay{width:96px;height:96px;border-radius:50%;border:0;background:var(--mag);color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px rgb(207 0 158/.35)}
+.bigplay svg{width:44px;height:44px}
+.bigplay.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 18px rgb(207 0 158/.12)}}
+textarea.in{min-height:96px;resize:vertical;font-size:20px;line-height:1.5}
+.diff{font-size:22px;line-height:1.7;margin:16px 0 0}
+.diff .w{padding:1px 4px;border-radius:6px;margin-right:2px}
+.diff .w-ok{background:var(--oksoft)}
+.diff .w-acc{background:var(--warnsoft);text-decoration:underline wavy var(--warn)}
+.diff .w-miss{background:var(--badsoft);color:var(--bad);font-weight:700}
+.diff .w-extra{text-decoration:line-through;color:var(--mut)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+<section class="view tiles" id="v-dictee"><div class="wrap" id="dictee"></div></section>
+
+<!-- ================= ATELIER ================= -->
+<style>
+#v-atelier{background:var(--blue);color:#fff;min-height:calc(100vh - 60px)}
+#v-atelier .wrap{padding-top:28px;padding-bottom:48px}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.agrid{grid-template-columns:minmax(0,1fr)}}
+.atop h1{font-size:clamp(38px,6vw,56px)}
+.atop p{color:#c9d4f5;margin:8px 0 20px;max-width:60ch}
+.apanel{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;box-shadow:var(--sh)}
+.prompt h3{font-size:26px}
+.prompt p{margin:6px 0 0;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:2px solid var(--line);background:var(--soft);border-radius:99px;padding:6px 12px;font-weight:600;font-size:15px}
+.chip.used{border-color:var(--ok);background:var(--oksoft)}
+.wc{font-size:14px;color:var(--mut);margin-top:8px;display:flex;justify-content:space-between}
+.res h3{font-size:22px;margin:22px 0 10px}
+.score{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.score .lv{background:var(--mag);color:#fff;border-radius:16px;padding:10px 16px;font:700 34px/1 "Barlow Semi Condensed",sans-serif}
+.score .pt{font:700 34px/1 "Barlow Semi Condensed",sans-serif}
+.score .pt small{font-size:18px;color:var(--mut)}
+.corr{font-size:17px;line-height:1.7;background:var(--soft);border-radius:14px;padding:14px 16px}
+.corr del{color:var(--bad);text-decoration:line-through;background:var(--badsoft);border-radius:4px;padding:0 2px}
+.corr ins{color:var(--ok);text-decoration:none;background:var(--oksoft);border-radius:4px;padding:0 2px;font-weight:600}
+.errs{display:grid;gap:8px}
+.err{border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.err .t{font-weight:700}
+.err .t s{color:var(--bad)} .err .t b{color:var(--ok)}
+.err p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.vrow{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.vrow p{margin:0;font-size:14px;color:var(--mut)}
+.loading{display:flex;gap:10px;align-items:center;color:var(--mut)}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--magsoft);border-top-color:var(--mag);animation:rot .8s linear infinite;flex:none}
+@keyframes rot{to{transform:rotate(1turn)}}
+</style>
+<section class="view" id="v-atelier">
+ <div class="wrap">
+  <div class="atop"><h1>Atelier d'écriture</h1><p>Écris comme à l'épreuve de production écrite du DELF B2 (160 à 250 mots). Claude corrige, note sur 25 et te propose des tournures plus B2. Les mots utiles peuvent rejoindre « Mes mots ».</p></div>
+  <div class="agrid">
+   <div class="apanel">
+    <div class="prompt" id="aprompt"></div>
+    <div class="acts"><button class="btn ghost" id="anew">Autre sujet</button><select class="in" id="asel" aria-label="Choisir un sujet" style="width:auto;flex:1"></select></div>
+    <p class="small" style="margin-top:16px">Mots bonus à placer :</p>
+    <div class="chips" id="abonus"></div>
+    <textarea class="in" id="essay" style="margin-top:14px;min-height:260px;font-size:18px" placeholder="Commence ton texte ici…"></textarea>
+    <div class="acc" id="aacc"></div>
+    <div class="wc"><span id="awc">0 mot</span><span>objectif : 160–250</span></div>
+    <button class="btn primary xl" id="acheck" style="margin-top:14px">Corriger avec Claude</button>
+   </div>
+   <div class="apanel res" id="ares"><h3 style="margin-top:0">Ta correction apparaîtra ici</h3><p class="small">Erreurs expliquées une par une, texte corrigé avec les changements surlignés, niveau estimé et vocabulaire à retenir.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= PROGRÈS ================= -->
+<style>
+#v-progres .wrap{padding-top:28px;padding-bottom:48px}
+.ph h1{font-size:clamp(38px,6vw,56px)}
+.ph p{color:var(--mut);margin:8px 0 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:16px}
+.panel h2{font-size:24px;margin-bottom:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;overflow-x:auto;padding-bottom:4px}
+.heat i{width:16px;height:16px;border-radius:4px;background:var(--soft)}
+.heat i.l1{background:#f7b8e4}.heat i.l2{background:#ea6cc6}.heat i.l3{background:#cf009e}.heat i.l4{background:#7d005f}
+.fc{display:flex;align-items:flex-end;gap:6px;height:150px}
+.fc div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12px;color:var(--mut)}
+.fc i{display:block;width:100%;background:var(--blue);border-radius:6px 6px 2px 2px;min-height:2px}
+.fc div:first-child i{background:var(--mag)}
+.fc b{font-size:12px;color:var(--ink)}
+.drow{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:12px;align-items:center;padding:8px 0;font-size:15px}
+@media(max-width:560px){.drow{grid-template-columns:minmax(0,1fr) 60px}.drow .bar{grid-column:1/-1}}
+.drow .bar{height:14px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set p{margin:0}.set p small{display:block;color:var(--mut);font-size:14px}
+.set select.in{width:auto}
+</style>
+<section class="view" id="v-progres">
+ <div class="wrap">
+  <div class="ph"><h1>Ton trajet vers B2</h1><p id="ph-sub"></p></div>
+  <div class="kpis" id="skpi"></div>
+  <div class="two">
+   <div class="panel"><h2>Activité · 18 semaines</h2><div class="heat" id="heat"></div><div class="lg"><span>moins</span><span><i style="background:var(--soft)"></i><i style="background:#f7b8e4"></i><i style="background:#ea6cc6"></i><i style="background:#cf009e"></i><i style="background:#7d005f"></i></span><span>plus</span></div></div>
+   <div class="panel"><h2>Révisions prévues · 14 jours</h2><div class="fc" id="fcast"></div></div>
+  </div>
+  <div class="panel"><h2>Maîtrise par ligne</h2><div id="dmast"></div><div class="lg"><span><i style="background:var(--mag)"></i>solide (3 semaines et plus)</span><span><i style="background:#f7b8e4"></i>en cours</span><span><i style="background:var(--soft)"></i>nouvelle</span></div></div>
+  <div class="two">
+   <div class="panel"><h2>Réglages</h2>
+    <div class="set"><p>Nouvelles cartes par jour<small>15 est un bon rythme pour progresser sans crouler sous les révisions.</small></p><select class="in" id="s-new"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option></select></div>
+    <div class="set"><p>Taille d'une session<small>Les cartes ratées reviennent dans la même session.</small></p><select class="in" id="s-size"><option>10</option><option>20</option><option>30</option><option>50</option></select></div>
+    <div class="set"><p>Objectif quotidien (XP)</p><select class="in" id="s-goal"><option>50</option><option>100</option><option>150</option><option>250</option><option>400</option></select></div>
+    <div class="set"><p>Sons</p><label class="sw"><input type="checkbox" id="s-sound"><span></span></label></div>
+    <div class="set"><p>Lecture automatique<small>La voix du navigateur prononce chaque nouveau mot.</small></p><label class="sw"><input type="checkbox" id="s-auto"><span></span></label></div>
+   </div>
+   <div class="panel" id="syncp"><h2>Synchronisation</h2>
+    <p class="small" style="margin-top:0" id="sv-info"></p>
+    <ol class="small" style="padding-left:18px;margin:10px 0 0;color:var(--ink)"><li>Sur l'appareil où tu as révisé : <b>Copier mon code</b>.</li><li>Sur l'autre : colle-le ci-dessous puis <b>Fusionner</b>.</li></ol>
+    <p class="small">Rien n'est écrasé : pour chaque carte, la révision la plus récente gagne. Entre iPhone et Mac, copier d'un côté et coller de l'autre suffit (presse-papiers universel).</p>
+    <div class="acts"><button class="btn blue" id="exp">Copier mon code</button></div>
+    <textarea class="in" id="imp" style="margin-top:14px;min-height:90px;font-size:14px" placeholder="Colle ici le code de l'autre appareil…"></textarea>
+    <div class="acts"><button class="btn primary" id="impb">Fusionner</button><button class="btn ghost grow" id="rst">Tout réinitialiser</button></div>
+    <p class="small" id="sv-last"></p>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<style>
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:50;box-shadow:var(--sh);animation:in .2s;max-width:90vw}
+@media(max-width:760px){.toast{bottom:90px}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+<canvas id="confetti" width="0" height="0"></canvas>
+
+<script type="application/json" id="lb2-data">{"vocab":{"Société":[["un enjeu","a stake, a key issue","Le climat est l'un des grands {enjeux} de notre époque.","Climate is one of the great issues of our time.","m"],["la mondialisation","globalisation","La {mondialisation} a transformé les échanges commerciaux.","Globalisation has transformed trade.","f"],["une inégalité","an inequality","Les {inégalités} sociales se creusent dans les grandes villes.","Social inequalities are widening in big cities.","f"],["le pouvoir d'achat","purchasing power","L'inflation pèse sur le {pouvoir d'achat} des ménages.","Inflation weighs on households' purchasing power.","m"],["un ménage","a household","Un {ménage} sur trois est composé d'une seule personne.","One household in three consists of a single person.","m"],["la laïcité","secularism (of the state)","La {laïcité} garantit la neutralité de l'État en matière religieuse.","Secularism guarantees the state's neutrality in religious matters.","f"],["une grève","a strike","Les cheminots sont en {grève} depuis lundi.","Railway workers have been on strike since Monday.","f"],["une manifestation","a protest, a demonstration","Des milliers de personnes ont participé à la {manifestation}.","Thousands of people took part in the protest.","f"],["une mesure","a measure (policy)","Le gouvernement a annoncé de nouvelles {mesures} contre la pauvreté.","The government announced new measures against poverty.","f"],["un projet de loi","a bill (draft law)","Le {projet de loi} sera examiné par le Sénat.","The bill will be examined by the Senate.","m"],["les élus","elected officials","Les {élus} locaux réclament plus de moyens.","Local elected officials are demanding more resources.","m"],["une banlieue","a suburb","Il a grandi dans une {banlieue} de Lyon.","He grew up in a suburb of Lyon.","f"],["un logement","housing, a dwelling","Trouver un {logement} à Paris relève du parcours du combattant.","Finding housing in Paris is an obstacle course.","m"],["la mixité sociale","social mix, social diversity","Les urbanistes veulent favoriser la {mixité sociale}.","Urban planners want to encourage social mix.","f"],["un sondage","a poll, a survey","Selon un {sondage} récent, 60 % des Français sont inquiets.","According to a recent poll, 60% of French people are worried.","m"],["un fléau","a scourge, a plague","Le harcèlement scolaire est un véritable {fléau}.","School bullying is a real scourge.","m"],["la précarité","precariousness, insecurity","De nombreux étudiants vivent dans la {précarité}.","Many students live in precarious conditions.","f"],["un bénévole","a volunteer","Les {bénévoles} distribuent des repas chaque soir.","Volunteers hand out meals every evening.","m"],["revendiquer","to demand, to claim (a right)","Les syndicats {revendiquent} une hausse des salaires.","The unions are demanding a pay rise.",""],["un syndicat","a trade union","Le {syndicat} a appelé à la grève.","The union called a strike.","m"],["une réforme","a reform","La {réforme} des retraites a provoqué de vives tensions.","The pension reform caused sharp tensions.","f"],["la retraite","retirement, pension","Il a pris sa {retraite} à 62 ans.","He retired at 62.","f"],["le vivre-ensemble","social cohesion, living together","Le sport peut renforcer le {vivre-ensemble}.","Sport can strengthen social cohesion.","m"]],"Travail & économie":[["un entretien d'embauche","a job interview","J'ai un {entretien d'embauche} demain matin.","I have a job interview tomorrow morning.","m"],["embaucher","to hire","L'entreprise compte {embaucher} vingt personnes.","The company plans to hire twenty people.",""],["licencier","to lay off, to dismiss","L'usine a dû {licencier} une centaine de salariés.","The factory had to lay off about a hundred employees.",""],["un salarié","an employee","Les {salariés} ont obtenu une prime.","The employees got a bonus.","m"],["un CDI","a permanent contract","Après deux ans de CDD, elle a enfin signé un {CDI}.","After two years of fixed-term contracts, she finally signed a permanent one.","m"],["décrocher","to land, to get (a job, a deal)","Il a {décroché} un stage chez Airbus.","He landed an internship at Airbus.",""],["le chômage","unemployment","Le taux de {chômage} a baissé de deux points.","The unemployment rate fell by two points.","m"],["une augmentation","a raise, an increase","Elle a demandé une {augmentation} à son patron.","She asked her boss for a raise.","f"],["la croissance","growth","La {croissance} économique a ralenti cette année.","Economic growth slowed this year.","f"],["le chiffre d'affaires","turnover, revenue","Le {chiffre d'affaires} a augmenté de 12 %.","Revenue rose by 12%.","m"],["une PME","an SME, a small business","Les {PME} représentent l'essentiel de l'emploi.","SMEs account for most jobs.","f"],["le télétravail","remote work","Le {télétravail} s'est généralisé depuis 2020.","Remote work has become widespread since 2020.","m"],["un congé","leave, time off","Il est en {congé} paternité.","He's on paternity leave.","m"],["démissionner","to resign, to quit","Elle a {démissionné} pour lancer sa startup.","She resigned to launch her startup.",""],["un cadre","an executive, a manager","Les {cadres} travaillent souvent plus de 45 heures.","Executives often work more than 45 hours.","m"],["la concurrence","competition (business)","La {concurrence} est rude dans ce secteur.","Competition is tough in this sector.","f"],["un bilan","a review, an assessment","Faisons le {bilan} de l'année.","Let's take stock of the year.","m"],["rentable","profitable","Ce projet n'est pas encore {rentable}.","This project isn't profitable yet.",""],["un atout","an asset, a strength","Parler trois langues est un véritable {atout}.","Speaking three languages is a real asset.","m"],["une échéance","a deadline, a due date","L'{échéance} approche : il faut rendre le dossier vendredi.","The deadline is approaching: the file is due on Friday.","f"],["le surmenage","overwork, burnout","Le {surmenage} touche de plus en plus de jeunes cadres.","Overwork affects more and more young managers.","m"],["une compétence","a skill","Il faut développer de nouvelles {compétences}.","You need to develop new skills.","f"],["une hausse","a rise","On observe une forte {hausse} des prix.","We're seeing a sharp rise in prices.","f"],["une baisse","a drop, a decrease","La {baisse} des ventes inquiète les dirigeants.","The drop in sales worries management.","f"]],"Environnement":[["le réchauffement climatique","global warming","Le {réchauffement climatique} menace les zones côtières.","Global warming threatens coastal areas.","m"],["les gaz à effet de serre","greenhouse gases","Il faut réduire les émissions de {gaz à effet de serre}.","We must reduce greenhouse gas emissions.","m"],["une énergie renouvelable","a renewable energy","Le pays mise sur les {énergies renouvelables}.","The country is betting on renewable energies.","f"],["le gaspillage","waste, wastefulness","Le {gaspillage} alimentaire représente des millions de tonnes par an.","Food waste amounts to millions of tonnes a year.","m"],["les déchets","waste, rubbish","Le tri des {déchets} est obligatoire.","Sorting waste is mandatory.","m"],["trier","to sort","On doit {trier} le verre et le plastique.","We have to sort glass and plastic.",""],["la sécheresse","drought","La {sécheresse} a détruit une partie des récoltes.","The drought destroyed part of the harvest.","f"],["une inondation","a flood","Les {inondations} ont causé d'importants dégâts.","The floods caused major damage.","f"],["les dégâts","damage","Les {dégâts} sont estimés à plusieurs millions d'euros.","The damage is estimated at several million euros.","m"],["une espèce menacée","an endangered species","L'ours polaire est une {espèce menacée}.","The polar bear is an endangered species.","f"],["durable","sustainable, lasting","Il faut promouvoir un développement {durable}.","We must promote sustainable development.",""],["une empreinte carbone","a carbon footprint","Prendre l'avion alourdit votre {empreinte carbone}.","Flying increases your carbon footprint.","f"],["la transition énergétique","the energy transition","La {transition énergétique} coûtera cher.","The energy transition will be expensive.","f"],["épuiser","to deplete, to exhaust","Nous {épuisons} les ressources de la planète.","We are depleting the planet's resources.",""],["les intempéries","bad weather","Le match a été reporté à cause des {intempéries}.","The match was postponed because of bad weather.","f"],["la canicule","a heatwave","Pendant la {canicule}, il a fait 40 degrés à Paris.","During the heatwave, it was 40 degrees in Paris.","f"],["sensibiliser","to raise awareness","Cette campagne vise à {sensibiliser} les jeunes au tri.","This campaign aims to make young people aware of recycling.",""],["une centrale nucléaire","a nuclear power plant","La {centrale nucléaire} fournit l'électricité de toute la région.","The nuclear plant supplies electricity to the whole region.","f"],["le covoiturage","carpooling","Le {covoiturage} permet de partager les frais.","Carpooling lets you share costs.","m"],["une éolienne","a wind turbine","Des {éoliennes} ont été installées au large de la Bretagne.","Wind turbines were installed off the coast of Brittany.","f"],["nuisible","harmful","Les pesticides sont {nuisibles} pour les abeilles.","Pesticides are harmful to bees.",""],["un écologiste","an environmentalist","Les {écologistes} dénoncent ce projet d'autoroute.","Environmentalists denounce this motorway project.","m"],["la biodiversité","biodiversity","La {biodiversité} décline à un rythme alarmant.","Biodiversity is declining at an alarming rate.","f"]],"Médias & opinion":[["un quotidien","a daily newspaper","Le Monde est un {quotidien} du soir.","Le Monde is an evening daily.","m"],["un hebdomadaire","a weekly (magazine)","Elle écrit pour un {hebdomadaire} culturel.","She writes for a cultural weekly.","m"],["la une","the front page","L'affaire fait la {une} de tous les journaux.","The affair is on the front page of every newspaper.","f"],["une fausse information","fake news, a false report","Les réseaux sociaux propagent de {fausses informations}.","Social networks spread false information.","f"],["un internaute","an internet user","Des milliers d'{internautes} ont partagé la vidéo.","Thousands of internet users shared the video.","m"],["un abonné","a subscriber, a follower","La chaîne a dépassé le million d'{abonnés}.","The channel passed a million subscribers.","m"],["la liberté d'expression","freedom of speech","La {liberté d'expression} a des limites légales.","Freedom of speech has legal limits.","f"],["la censure","censorship","Le film a échappé à la {censure}.","The film escaped censorship.","f"],["un témoignage","a testimony, an account","Le journaliste a recueilli plusieurs {témoignages}.","The journalist gathered several first-hand accounts.","m"],["un reportage","a news report, a feature","J'ai vu un {reportage} sur la pêche en Bretagne.","I saw a report on fishing in Brittany.","m"],["soutenir","to support, to maintain (a claim)","Certains experts {soutiennent} que cette mesure est inutile.","Some experts maintain that this measure is pointless.",""],["prétendre","to claim","Il {prétend} avoir tout compris.","He claims to have understood everything.",""],["nuancer","to qualify, to add nuance to","Il faut {nuancer} ces résultats.","These results need to be qualified.",""],["un préjugé","a prejudice, a preconception","Il faut lutter contre les {préjugés}.","We must fight preconceptions.","m"],["susciter","to arouse, to spark","Sa déclaration a {suscité} une vive polémique.","His statement sparked fierce controversy.",""],["une polémique","a controversy","Le film a déclenché une {polémique}.","The film triggered a controversy.","f"],["dénoncer","to denounce, to expose","L'article {dénonce} les conditions de travail.","The article denounces the working conditions.",""],["la désinformation","disinformation","La {désinformation} se répand plus vite que les faits.","Disinformation spreads faster than facts.","f"],["un éditorial","an editorial","Dans son {éditorial}, le directeur critique le gouvernement.","In his editorial, the editor criticises the government.","m"],["à l'affût de","on the lookout for","Les journalistes sont toujours {à l'affût} d'un scoop.","Journalists are always on the lookout for a scoop.",""],["la vie privée","privacy, private life","Ces applications menacent notre {vie privée}.","These apps threaten our privacy.","f"],["un argument de poids","a compelling argument","Le coût est un {argument de poids} contre ce projet.","Cost is a compelling argument against this project.","m"]],"Sciences & numérique":[["une avancée","a breakthrough, an advance","C'est une {avancée} majeure pour la recherche.","It's a major breakthrough for research.","f"],["un chercheur","a researcher","Les {chercheurs} ont publié leurs résultats.","The researchers published their results.","m"],["mettre au point","to develop, to perfect","Des ingénieurs ont {mis au point} un nouveau moteur électrique.","Engineers have developed a new electric motor.",""],["l'intelligence artificielle","artificial intelligence","L'{intelligence artificielle} transforme de nombreux métiers.","AI is transforming many professions.","f"],["un logiciel","software, a program","Ce {logiciel} est gratuit.","This software is free.","m"],["une donnée","a piece of data","Les {données} personnelles doivent être protégées.","Personal data must be protected.","f"],["un outil","a tool","Le smartphone est devenu un {outil} de travail.","The smartphone has become a work tool.","m"],["une expérience","an experiment, an experience","L'{expérience} a été répétée trois fois.","The experiment was repeated three times.","f"],["une hypothèse","a hypothesis","Les résultats confirment notre {hypothèse}.","The results confirm our hypothesis.","f"],["fiable","reliable","Cette source n'est pas {fiable}.","This source isn't reliable.",""],["un appareil","a device, an appliance","Éteignez vos {appareils} électroniques.","Switch off your electronic devices.","m"],["le piratage","hacking, piracy","L'entreprise a été victime d'un {piratage}.","The company was the victim of a hack.","m"],["une puce","a (micro)chip","Les {puces} électroniques manquent sur le marché.","Microchips are in short supply.","f"],["une panne","a breakdown, an outage","Une {panne} d'électricité a paralysé la ville.","A power outage paralysed the city.","f"],["mettre à jour","to update","Pensez à {mettre à jour} votre application.","Remember to update your app.",""],["un brevet","a patent","L'entreprise a déposé un {brevet}.","The company filed a patent.","m"],["la vulgarisation","popularisation (of science)","Ce youtubeur fait de la {vulgarisation} scientifique.","This YouTuber makes popular-science content.","f"],["une prise de conscience","an awakening, a realisation","On assiste à une {prise de conscience} collective.","We're witnessing a collective awakening.","f"],["le bien-être","well-being","Le sport contribue au {bien-être}.","Sport contributes to well-being.","m"],["le sommeil","sleep","Les écrans perturbent le {sommeil}.","Screens disrupt sleep.","m"],["télécharger","to download","Vous pouvez {télécharger} le document ici.","You can download the document here.",""],["un mot de passe","a password","N'utilisez jamais le même {mot de passe} partout.","Never use the same password everywhere.","m"]],"Émotions & relations":[["se disputer","to argue, to quarrel","Ils {se disputent} pour un rien.","They argue over nothing.",""],["se réconcilier","to make up, to reconcile","Après des années de silence, ils {se sont réconciliés}.","After years of silence, they made up.",""],["en vouloir à quelqu'un","to hold a grudge against someone","Je ne t'en {veux} pas.","I don't hold it against you.",""],["déçu","disappointed","J'ai été très {déçu} par la fin du film.","I was very disappointed by the ending of the film.",""],["la honte","shame","Il a rougi de {honte}.","He blushed with shame.","f"],["la fierté","pride","Elle parle de son fils avec {fierté}.","She speaks of her son with pride.","f"],["agacer","to annoy, to irritate","Son attitude m'{agace}.","His attitude annoys me.",""],["épanoui","fulfilled, thriving","Elle semble très {épanouie} dans son nouveau travail.","She seems very fulfilled in her new job.",""],["un malentendu","a misunderstanding","C'est un simple {malentendu}.","It's just a misunderstanding.","m"],["rancunier","resentful, one to hold grudges","Je ne suis pas {rancunier}.","I'm not one to hold grudges.",""],["compter sur","to count on","Tu peux {compter sur} moi.","You can count on me.",""],["se confier à","to confide in","Elle {se confie} rarement à ses collègues.","She rarely confides in her colleagues.",""],["le soulagement","relief","Quel {soulagement} !","What a relief!","m"],["bouleversé","deeply moved, shaken","J'ai été {bouleversé} par son témoignage.","I was deeply shaken by his account.",""],["s'entendre bien avec","to get on well with","Je {m'entends} très bien avec ma belle-sœur.","I get on very well with my sister-in-law.",""],["un lien","a bond, a link","Ils ont tissé des {liens} très forts.","They've formed very strong bonds.","m"],["rompre","to break up","Ils ont {rompu} après cinq ans.","They broke up after five years.",""],["la solitude","loneliness","La {solitude} touche beaucoup de personnes âgées.","Loneliness affects many elderly people.","f"],["émouvant","moving, touching","C'était un discours très {émouvant}.","It was a very moving speech.",""],["vexer","to offend, to hurt (feelings)","Je ne voulais pas te {vexer}.","I didn't mean to offend you.",""],["se méfier de","to be wary of, to distrust","Il faut {se méfier} des apparences.","You should be wary of appearances.",""],["avoir du mal à","to have trouble (doing)","J'{ai du mal à} me concentrer.","I have trouble concentrating.",""]],"Verbes clés":[["s'avérer","to prove (to be), to turn out","Cette décision s'est {avérée} judicieuse.","This decision turned out to be wise.",""],["entraîner","to lead to, to bring about","Cette réforme risque d'{entraîner} des licenciements.","This reform could lead to layoffs.",""],["mettre en œuvre","to implement","Le plan sera {mis en œuvre} l'an prochain.","The plan will be implemented next year.",""],["remettre en question","to call into question","Cette étude {remet en question} nos certitudes.","This study calls our certainties into question.",""],["aborder","to tackle, to address (a topic)","Nous allons {aborder} un sujet délicat.","We're going to tackle a delicate subject.",""],["souligner","to emphasise, to underline","Le rapport {souligne} l'urgence de la situation.","The report emphasises the urgency of the situation.",""],["constater","to note, to observe","On {constate} une nette amélioration.","We note a clear improvement.",""],["envisager","to consider, to contemplate","Elle {envisage} de partir à l'étranger.","She's considering moving abroad.",""],["parvenir à","to manage to, to succeed in","Il est {parvenu à} convaincre le jury.","He managed to convince the jury.",""],["se rendre compte de","to realise","Je me suis {rendu compte} de mon erreur.","I realised my mistake.",""],["tenir compte de","to take into account","Il faut {tenir compte de} l'avis des habitants.","We must take residents' views into account.",""],["faire face à","to face, to deal with","Le pays {fait face à} une crise sans précédent.","The country is facing an unprecedented crisis.",""],["renoncer à","to give up","Il a {renoncé à} son projet.","He gave up his plan.",""],["s'engager à","to commit to, to pledge","Le maire {s'est engagé} à rénover l'école.","The mayor pledged to renovate the school.",""],["mener","to lead, to carry out","Ils ont {mené} une enquête approfondie.","They carried out an in-depth investigation.",""],["accroître","to increase","Cette mesure va {accroître} les inégalités.","This measure will increase inequality.",""],["freiner","to slow down, to curb","La hausse des taux {freine} l'investissement.","Rising rates are curbing investment.",""],["déclencher","to trigger","L'incident a {déclenché} une vague de protestations.","The incident triggered a wave of protests.",""],["subir","to undergo, to suffer","La région a {subi} de lourdes pertes.","The region suffered heavy losses.",""],["veiller à","to make sure, to see to","{Veillez à} fermer la porte en partant.","Make sure you close the door when you leave.",""],["approfondir","to go deeper into","J'aimerais {approfondir} cette question.","I'd like to look further into this question.",""],["se dérouler","to take place, to unfold","La cérémonie {s'est déroulée} sans incident.","The ceremony took place without incident.",""],["mettre l'accent sur","to put the emphasis on","Le ministre a {mis l'accent sur} l'éducation.","The minister put the emphasis on education.",""],["éprouver","to feel, to experience","Il {éprouve} des difficultés à s'adapter.","He's having difficulty adapting.",""],["atteindre","to reach, to achieve","Nous avons {atteint} nos objectifs.","We reached our goals.",""],["prévoir","to plan, to forecast","Les météorologues {prévoient} de la pluie.","Forecasters expect rain.",""]],"Adjectifs & adverbes":[["néfaste","harmful, detrimental","Le stress a des effets {néfastes} sur la santé.","Stress has harmful effects on health.",""],["pertinent","relevant, apt","Votre remarque est très {pertinente}.","Your remark is very relevant.",""],["flou","vague, blurry","Les consignes restent {floues}.","The instructions remain vague.",""],["épineux","thorny, tricky","C'est une question {épineuse}.","It's a thorny question.",""],["indéniable","undeniable","Son talent est {indéniable}.","His talent is undeniable.",""],["inéluctable","inevitable, inescapable","Le changement est {inéluctable}.","Change is inevitable.",""],["ponctuel","one-off, occasional","Il s'agit d'un problème {ponctuel}.","It's a one-off problem.",""],["exigeant","demanding","Ce métier est très {exigeant}.","This job is very demanding.",""],["démesuré","excessive, disproportionate","Ses ambitions sont {démesurées}.","His ambitions are excessive.",""],["désormais","from now on, henceforth","{Désormais}, les magasins ouvriront le dimanche.","From now on, shops will open on Sundays.",""],["davantage","more (formal)","Il faudrait investir {davantage} dans l'éducation.","We should invest more in education.",""],["d'emblée","right away, from the outset","Il a {d'emblée} refusé la proposition.","He turned down the proposal right away.",""],["volontiers","gladly, willingly","Je vous aiderai {volontiers}.","I'll gladly help you.",""],["à peine","barely, hardly","Il était {à peine} arrivé qu'il est reparti.","He had barely arrived when he left again.",""],["quasiment","virtually, almost","Le stade était {quasiment} vide.","The stadium was virtually empty.",""],["sciemment","knowingly, deliberately","Il a menti {sciemment}.","He lied knowingly.",""],["en vain","in vain","Il a essayé {en vain} de la joindre.","He tried in vain to reach her.",""],["soi-disant","so-called, supposedly","Ce {soi-disant} expert n'a aucun diplôme.","This so-called expert has no qualifications.",""],["incontournable","unmissable, essential","Ce musée est un lieu {incontournable}.","This museum is a must-see.",""],["lucide","clear-headed","Il reste {lucide} sur ses chances.","He remains clear-headed about his chances.",""],["méfiant","wary, suspicious","Les habitants sont {méfiants} envers les inconnus.","The locals are wary of strangers.",""],["approximatif","rough, approximate","Il parle un anglais {approximatif}.","He speaks rough English.",""],["à l'improviste","unannounced, unexpectedly","Ils sont arrivés {à l'improviste}.","They turned up unannounced.",""],["grosso modo","roughly, more or less","{Grosso modo}, il faut compter deux heures.","Roughly speaking, allow two hours.",""]]},"conn":[["puisque","since (cause already known)","{Puisque} tu es là, aide-moi à porter ces cartons.","Since you're here, help me carry these boxes.","Cause the listener already knows. + indicatif.","cause"],["étant donné que","given that","{Étant donné que} le train est en retard, nous allons manquer la réunion.","Given that the train is late, we're going to miss the meeting.","Formal. + indicatif.","cause"],["grâce à","thanks to","Il a réussi {grâce à} son travail acharné.","He succeeded thanks to his hard work.","+ nom. Positive cause (negative: à cause de).","cause"],["à cause de","because of","Le vol a été annulé {à cause de} la tempête.","The flight was cancelled because of the storm.","+ nom. Negative or neutral cause.","cause"],["faute de","for lack of","{Faute de} temps, nous n'avons pas visité le musée.","For lack of time, we didn't visit the museum.","+ nom without article, or + infinitif.","cause"],["vu que","seeing that","{Vu que} personne ne répond, je rappellerai plus tard.","Seeing that nobody's answering, I'll call back later.","Spoken register. + indicatif.","cause"],["d'autant plus que","all the more so since","Ce voyage est cher, {d'autant plus que} les prix ont augmenté.","This trip is expensive, all the more so since prices have gone up.","Adds a reinforcing cause. + indicatif.","cause"],["c'est pourquoi","that's why","Il pleuvait ; {c'est pourquoi} nous sommes restés à la maison.","It was raining; that's why we stayed home.","Introduces a consequence.","conséquence"],["si bien que","so that, with the result that","Il a beaucoup neigé, {si bien que} les routes sont fermées.","It snowed a lot, so the roads are closed.","Result + indicatif (pour que = goal + subjonctif).","conséquence"],["par conséquent","consequently","Le budget a été réduit ; {par conséquent}, le projet est suspendu.","The budget was cut; consequently, the project is on hold.","Formal.","conséquence"],["de sorte que","so that","Il parlait fort, {de sorte que} tout le monde l'entendait.","He spoke loudly, so that everyone could hear him.","+ indicatif = result; + subjonctif = goal.","conséquence"],["d'où","hence","Il a raté le bus, {d'où} son retard.","He missed the bus, hence his lateness.","+ nom. Very concise.","conséquence"],["en revanche","on the other hand","Paris est cher ; {en revanche}, la province est plus abordable.","Paris is expensive; on the other hand, the provinces are more affordable.","Contrasts two facts.","opposition"],["alors que","whereas","Il travaille sans arrêt, {alors que} son frère ne fait rien.","He works non-stop, whereas his brother does nothing.","+ indicatif. Contrast.","opposition"],["tandis que","while, whereas","Elle adore la mer, {tandis que} lui préfère la montagne.","She loves the sea, while he prefers the mountains.","+ indicatif. Contrast.","opposition"],["au lieu de","instead of","{Au lieu de} te plaindre, cherche une solution.","Instead of complaining, look for a solution.","+ infinitif or + nom.","opposition"],["contrairement à","unlike, contrary to","{Contrairement à} ce qu'on croit, ce quartier est calme.","Contrary to what people think, this area is quiet.","+ nom or pronom.","opposition"],["or","yet, now (in an argument)","Il dit qu'il était chez lui ; {or}, quelqu'un l'a vu au café.","He says he was at home; yet someone saw him at the café.","Introduces a fact that challenges what came before.","opposition"],["bien que","although","{Bien que} le film soit long, il ne m'a pas ennuyé.","Although the film is long, it didn't bore me.","+ SUBJONCTIF, always.","concession"],["quoique","although (literary)","{Quoique} la tâche soit difficile, elle a persévéré.","Although the task was difficult, she persevered.","+ subjonctif. More literary than bien que.","concession"],["pourtant","yet, and yet","Il a beaucoup révisé ; {pourtant}, il a échoué.","He revised a lot; and yet he failed.","Unexpected result.","concession"],["néanmoins","nevertheless","La situation est difficile ; {néanmoins}, nous restons optimistes.","The situation is difficult; nevertheless, we remain optimistic.","Formal.","concession"],["même si","even if","{Même si} tu insistes, je ne changerai pas d'avis.","Even if you insist, I won't change my mind.","+ INDICATIF, never subjonctif.","concession"],["malgré","despite","Ils sont sortis {malgré} la pluie.","They went out despite the rain.","+ nom.","concession"],["quand bien même","even if (literary)","{Quand bien même} il s'excuserait, je ne lui pardonnerais pas.","Even if he apologised, I wouldn't forgive him.","+ CONDITIONNEL.","concession"],["pour que","so that (goal)","Je parle lentement {pour que} tu comprennes.","I'm speaking slowly so that you understand.","+ SUBJONCTIF.","but"],["afin de","in order to","Elle s'est levée tôt {afin de} prendre le premier train.","She got up early in order to catch the first train.","+ infinitif. A formal 'pour'.","but"],["de peur que","for fear that","Elle a fermé la fenêtre {de peur que} le bébé ne prenne froid.","She closed the window for fear the baby might catch cold.","+ subjonctif, often with ne explétif.","but"],["en vue de","with a view to","Il prend des cours {en vue de} passer le DELF.","He's taking classes with a view to sitting the DELF.","+ infinitif or + nom.","but"],["à condition que","provided that","Je viendrai {à condition que} tu m'invites.","I'll come provided that you invite me.","+ SUBJONCTIF.","condition"],["au cas où","in case","Prends un parapluie {au cas où} il pleuvrait.","Take an umbrella in case it rains.","+ CONDITIONNEL.","condition"],["à moins que","unless","Je sortirai, {à moins que} la pluie ne recommence.","I'll go out, unless the rain starts again.","+ subjonctif (ne explétif optional).","condition"],["quitte à","even if it means","Je préfère partir tôt, {quitte à} attendre à l'aéroport.","I'd rather leave early, even if it means waiting at the airport.","+ infinitif.","condition"],["de plus","moreover, what's more","Ce logement est petit ; {de plus}, il est bruyant.","This flat is small; what's more, it's noisy.","Adds an argument.","addition"],["en outre","furthermore","L'entreprise a recruté ; {en outre}, elle a augmenté les salaires.","The company hired; furthermore, it raised salaries.","Formal.","addition"],["d'ailleurs","besides, in fact","Je n'ai pas envie de sortir ; {d'ailleurs}, il pleut.","I don't feel like going out; besides, it's raining.","Adds a supporting point.","addition"],["par ailleurs","in addition, otherwise","Le projet est coûteux ; {par ailleurs}, il est mal conçu.","The project is costly; in addition, it's badly designed.","Adds a different aspect.","addition"],["autrement dit","in other words","Il est parti sans prévenir ; {autrement dit}, il a démissionné.","He left without warning; in other words, he quit.","Reformulates.","reformulation"],["en effet","indeed (and here's why)","Il a raison ; {en effet}, les chiffres le prouvent.","He's right; indeed, the figures prove it.","Confirms and justifies. Not 'in effect'.","reformulation"],["bref","in short","Il a plu, le train était en retard… {bref}, une journée horrible.","It rained, the train was late… in short, an awful day.","Sums up.","reformulation"],["dès que","as soon as","Appelle-moi {dès que} tu arriveras.","Call me as soon as you arrive.","+ indicatif; FUTUR when the action is future.","temps"],["avant que","before","Partons {avant que} la nuit tombe.","Let's leave before night falls.","+ SUBJONCTIF (après que + indicatif).","temps"],["après que","after","Il est parti {après que} nous avons dîné.","He left after we had dinner.","+ INDICATIF in standard French.","temps"],["au fur et à mesure que","as, progressively as","{Au fur et à mesure que} le temps passe, il progresse.","As time goes by, he's improving.","Gradual progression.","temps"]],"gram":[["Subjonctif","Il faut que tu ___ (savoir) la vérité.","saches","Il faut que + subjonctif. Savoir → que je sache, que tu saches."],["Subjonctif","Je doute qu'il ___ (pouvoir) venir ce soir.","puisse","Doubt triggers the subjonctif. Pouvoir → qu'il puisse."],["Subjonctif","Bien qu'elle ___ (être) fatiguée, elle continue.","soit","Bien que + subjonctif, always."],["Subjonctif","Je suis ravi que vous ___ (venir) à la fête.","veniez","Emotion (ravi, content, triste…) + que → subjonctif."],["Subjonctif","Je pense qu'il ___ (avoir) raison.","a","Affirmative penser/croire que → INDICATIF."],["Subjonctif","Je ne pense pas qu'il ___ (avoir) raison.","ait","Negative penser/croire que → subjonctif."],["Subjonctif","Il est probable qu'il ___ (pleuvoir) demain.","pleuvra|pleut","Il est probable que → indicatif (strong likelihood)."],["Subjonctif","Il est possible qu'il ___ (pleuvoir) demain.","pleuve","Il est possible que → subjonctif."],["Subjonctif","Je cherche un appartement qui ___ (avoir) une terrasse.","ait","Hypothetical antecedent (an apartment that may not exist) → subjonctif."],["Subjonctif","Il faut que nous ___ (faire) attention.","fassions","Faire → que nous fassions."],["Subjonctif","Je veux que tu ___ (aller) voir un médecin.","ailles","Vouloir que + subjonctif. Aller → que tu ailles."],["Subjonctif","Je regrette qu'il ___ (partir) hier.","soit parti","Past action → subjonctif passé (auxiliaire au subjonctif + participe)."],["Subjonctif","Avant que tu ___ (prendre) une décision, réfléchis bien.","prennes","Avant que + subjonctif."],["Subjonctif","Il est essentiel que chacun ___ (recevoir) une réponse.","reçoive","Il est essentiel que + subjonctif. Recevoir → qu'il reçoive."],["Subjonctif","Quoi qu'il ___ (dire), ne le crois pas.","dise","Quoi que (whatever) + subjonctif."],["Subjonctif","Où que tu ___ (aller), je te suivrai.","ailles","Où que (wherever) + subjonctif."],["Subjonctif","Je ne crois pas que ça ___ (valoir) la peine.","vaille","Valoir → que ça vaille."],["Subjonctif","Il est dommage que vous ___ (devoir) partir si tôt.","deviez","Il est dommage que + subjonctif. Devoir → que vous deviez."],["Hypothèses","Si j'avais le temps, je ___ (voyager) davantage.","voyagerais","Si + imparfait → conditionnel présent."],["Hypothèses","Si tu m'avais prévenu, je ___ (venir).","serais venu|serais venue","Si + plus-que-parfait → conditionnel passé."],["Hypothèses","Si elle ___ (savoir), elle aurait réagi.","avait su","Conditionnel passé in the result → plus-que-parfait after si."],["Hypothèses","S'il fait beau demain, nous ___ (aller) à la plage.","irons","Si + présent → futur."],["Hypothèses","J'___ (aimer) vous poser une question.","aimerais","Conditionnel of politeness."],["Hypothèses","Selon la presse, le ministre ___ (démissionner) hier.","aurait démissionné","Journalistic conditionnel: unconfirmed information."],["Hypothèses","Au cas où tu ___ (changer) d'avis, appelle-moi.","changerais","Au cas où + conditionnel."],["Hypothèses","Tu ___ (devoir) me le dire plus tôt ! (reproach)","aurais dû","Reproach about the past: conditionnel passé of devoir."],["Hypothèses","Si j'étais toi, je ne ___ (dire) rien.","dirais","Si + imparfait → conditionnel présent."],["Hypothèses","Même si tu ___ (insister), je ne changerais pas d'avis.","insistais","Même si + imparfait → conditionnel."],["Passé","Quand je suis arrivé, le film ___ (commencer) déjà.","avait commencé","Plus-que-parfait: an action completed before another past action."],["Passé","Il ___ (pleuvoir) quand nous sommes sortis.","pleuvait","Imparfait for the background situation."],["Passé","Elle m'a dit qu'elle ___ (finir) son rapport la veille.","avait fini","Anteriority in the past → plus-que-parfait."],["Passé","Pendant mon enfance, nous ___ (passer) l'été en Bretagne.","passions","Past habit → imparfait."],["Passé","Il ___ (venir) de partir quand tu as appelé.","venait","Recent past inside the past: venir (imparfait) de + infinitif."],["Passé","J'___ (être) sur le point de partir quand le téléphone a sonné.","étais","Être sur le point de in the past → imparfait."],["Passé","Soudain, la porte ___ (s'ouvrir).","s'est ouverte|s'ouvrit","Sudden event → passé composé (or passé simple in narrative)."],["Futur antérieur","Quand tu ___ (finir) tes devoirs, tu pourras sortir.","auras fini","Futur antérieur: a future action completed before another."],["Futur antérieur","Je te rendrai ton livre quand je l'___ (lire).","aurai lu","Futur antérieur after quand for a prior future action."],["Futur antérieur","D'ici juin, nous ___ (terminer) le projet.","aurons terminé","Completed by a future deadline → futur antérieur."],["Futur antérieur","Il n'est pas là ? Il ___ (oublier) le rendez-vous.","aura oublié","Futur antérieur of probability: he must have forgotten."],["Relatifs","Le livre ___ je t'ai parlé est passionnant.","dont","Parler DE quelque chose → dont.",["dont","que","où","duquel"]],["Relatifs","C'est la ville ___ je suis née.","où","Place → où.",["où","dont","que","laquelle"]],["Relatifs","Le projet sur ___ je travaille est ambitieux.","lequel","Preposition + thing (masc.) → lequel.",["lequel","laquelle","quoi","qui"]],["Relatifs","La raison pour ___ il est parti reste un mystère.","laquelle","Pour + feminine noun → laquelle.",["laquelle","lequel","quoi","qui"]],["Relatifs","Dis-moi ___ te ferait plaisir.","ce qui","Ce qui = subject (the thing that).",["ce qui","ce que","ce dont","qui"]],["Relatifs","C'est exactement ___ j'avais besoin.","ce dont","Avoir besoin DE → ce dont.",["ce dont","ce que","dont","ce qui"]],["Relatifs","Le colloque ___ j'ai assisté était passionnant.","auquel","Assister À + masc. → auquel.",["auquel","duquel","dont","que"]],["Relatifs","Le parc près ___ nous habitons est magnifique.","duquel","Près de + lequel → duquel. Dont is impossible after a compound preposition.",["duquel","dont","lequel","auquel"]],["Relatifs","C'est une réaction à ___ je ne m'attendais pas.","laquelle","S'attendre À + feminine → à laquelle.",["laquelle","lequel","quoi","qui"]],["Relatifs","L'entreprise ___ le directeur a démissionné est en difficulté.","dont","Le directeur DE l'entreprise → dont.",["dont","où","que","laquelle"]],["Relatifs","___ m'inquiète, c'est son silence.","Ce qui","Subject of the verb → ce qui.",["Ce qui","Ce que","Ce dont","Quoi"]],["Relatifs","Les questions ___ nous avons réfléchi sont complexes.","auxquelles","Réfléchir À + fem. plural → auxquelles.",["auxquelles","dont","lesquelles","que"]],["Pronoms","Tu penses à ton examen ? — Oui, j'___ pense tout le temps.","y","Penser à + thing → y.",["y","en","lui","le"]],["Pronoms","Tu as des frères ? — Oui, j'___ ai deux.","en","Quantity → en.",["en","y","les","leur"]],["Pronoms","Tu as parlé à ta mère ? — Oui, je ___ ai parlé.","lui","Parler à + person → lui.",["lui","y","en","la"]],["Pronoms","Tu donnes le livre à Paul ? — Oui, je ___ donne.","le lui","Order: le/la/les before lui/leur.",["le lui","lui le","l'y","lui en"]],["Pronoms","Tu me prêtes ta voiture ? — Oui, je ___ prête.","te la","Order: me/te/nous/vous before le/la/les.",["te la","la te","te lui","t'en"]],["Pronoms","Il y a du pain ? — Oui, il ___ a.","y en","Y always comes before en.",["y en","en y","en","y"]],["Pronoms","Tu t'intéresses à la politique ? — Oui, je m'___ intéresse.","y","S'intéresser à + thing → y.",["y","en","lui","la"]],["Pronoms","Tu t'occupes des enfants ? — Oui, je m'occupe d'___.","eux","De + person → de + stressed pronoun (eux, elle…).",["eux","en","les","leur"]],["Pronoms","Tu veux du gâteau ? — Oui, donne-___ un peu !","m'en","Imperative: moi + en → m'en.",["m'en","moi-en","en-moi","me"]],["Participe passé","Les lettres que j'ai ___ (écrire) sont sur la table.","écrites","Avoir + direct object placed BEFORE (que = les lettres) → agreement."],["Participe passé","Elle s'est ___ (laver) les mains.","lavé","The direct object (les mains) comes after → no agreement."],["Participe passé","Ils se sont ___ (parler) au téléphone.","parlé","Parler À quelqu'un: se is indirect → no agreement."],["Participe passé","La maison qu'ils ont ___ (acheter) est ancienne.","achetée","Direct object (que = la maison) before avoir → agreement."],["Participe passé","Combien de pays as-tu ___ (visiter) ?","visités","Direct object 'combien de pays' comes first → agreement."],["Participe passé","Elles se sont ___ (rencontrer) à Lyon.","rencontrées","Rencontrer quelqu'un: se is direct → agreement."],["Participe passé","Les efforts qu'il a ___ (falloir) étaient énormes.","fallu","Impersonal verbs never agree."],["Discours indirect","Il dit : « Je suis fatigué. » → Il a dit qu'il ___ fatigué.","était","Présent → imparfait after a past reporting verb."],["Discours indirect","Elle a dit : « Je viendrai. » → Elle a dit qu'elle ___.","viendrait","Futur → conditionnel présent."],["Discours indirect","Il a dit : « J'ai perdu mes clés. » → Il a dit qu'il ___ ses clés.","avait perdu","Passé composé → plus-que-parfait."],["Discours indirect","« Tu viens ? » → Elle m'a demandé ___ je venais.","si","Yes/no question → si.",["si","que","ce que","est-ce que"]],["Discours indirect","« Qu'est-ce que tu fais ? » → Il m'a demandé ___ je faisais.","ce que","Qu'est-ce que → ce que.",["ce que","qu'est-ce que","que","ce qui"]],["Discours indirect","« Je partirai demain. » → Il a dit qu'il partirait ___.","le lendemain","Demain → le lendemain (hier → la veille).",["le lendemain","demain","la veille","le jour même"]],["Gérondif","Il s'est blessé ___ (faire) du ski.","en faisant","Gérondif = en + participe présent: simultaneous action."],["Gérondif","C'est ___ (forger) qu'on devient forgeron.","en forgeant","Gérondif expresses the means. A famous proverb."],["Gérondif","___ (être) malade, il n'est pas venu.","Étant","Participe présent expressing cause."],["Gérondif","___ (avoir) fini son travail, elle est sortie.","Ayant","Participe passé composé (ayant fini) = prior cause."],["Gérondif","Elle écoute des podcasts ___ (courir).","en courant","Simultaneity → gérondif."],["Passif","Le pont ___ (construire) en 1890.","a été construit|fut construit","Passive: être (conjugated) + participe passé."],["Passif","Ce plat se ___ (manger) froid.","mange","Pronominal passive: se + verb, a general rule."],["Passif","Elle s'est fait ___ (voler) son sac.","voler","Se faire + infinitif: something happened to her."],["Passif","La réunion ___ (annuler) hier par le directeur.","a été annulée","Passive passé composé, agreeing with la réunion."],["Passif","Les résultats ___ (publier) la semaine prochaine.","seront publiés","Passive futur: seront + participe (agreement)."],["Négation","Elle ne boit ___ alcool.","aucun","Ne… aucun + noun, no article.",["aucun","pas","rien","jamais"]],["Négation","Il ne fait ___ se plaindre.","que","Ne… que = only.",["que","pas","rien","guère"]],["Négation","Je crains qu'il ___ soit trop tard.","ne","Ne explétif after craindre que: no negative meaning.",["ne","pas","y","en"]],["Négation","Personne ___ m'a prévenu.","ne","Personne as subject + ne, without pas.",["ne","n'a pas","pas","ne pas"]]],"idiom":[["avoir le cafard","to feel down, to have the blues","Depuis qu'il pleut, j'ai le {cafard}.","to have the cockroach"],["poser un lapin à quelqu'un","to stand someone up","Elle m'a posé un {lapin} hier soir.","to put a rabbit to someone"],["coûter les yeux de la tête","to cost an arm and a leg","Ce sac coûte les {yeux} de la tête.","to cost the eyes of the head"],["avoir un poil dans la main","to be bone idle","Il ne fait rien, il a un {poil} dans la main.","to have a hair in one's hand"],["tomber dans les pommes","to faint","Avec la chaleur, elle est tombée dans les {pommes}.","to fall into the apples"],["mettre les pieds dans le plat","to put one's foot in it","Il a mis les pieds dans le {plat} en parlant de son divorce.","to put one's feet in the dish"],["avoir la flemme","to not be bothered","J'ai la {flemme} de cuisiner ce soir.","to have the laziness"],["raconter des salades","to tell fibs","Arrête de me raconter des {salades} !","to tell salads"],["casser les pieds à quelqu'un","to get on someone's nerves","Tu me casses les {pieds} avec tes questions.","to break someone's feet"],["en avoir marre","to be fed up","J'en ai {marre} de ce bruit.","to have had enough of it"],["avoir d'autres chats à fouetter","to have bigger fish to fry","Désolé, j'ai d'autres {chats} à fouetter.","to have other cats to whip"],["quand les poules auront des dents","when pigs fly","Il rangera sa chambre quand les {poules} auront des dents.","when hens have teeth"],["faire la grasse matinée","to sleep in, to have a lie-in","Le dimanche, je fais la grasse {matinée}.","to do the fat morning"],["se creuser la tête","to rack one's brains","Je me suis creusé la {tête} pour trouver une solution.","to dig one's head"],["être dans la lune","to be daydreaming","Excuse-moi, j'étais dans la {lune}.","to be in the moon"],["avoir le coup de foudre","to fall in love at first sight","Ils ont eu le coup de {foudre} à Venise.","to have the lightning strike"],["mettre la puce à l'oreille","to make someone suspicious","Son silence m'a mis la {puce} à l'oreille.","to put the flea in the ear"],["tirer les vers du nez à quelqu'un","to worm information out of someone","J'ai fini par lui tirer les {vers} du nez.","to pull the worms out of someone's nose"],["prendre la mouche","to take offence easily","Il prend la {mouche} pour un rien.","to take the fly"],["avoir la tête dans le guidon","to be too busy to step back","Je n'ai pas le temps de réfléchir, j'ai la tête dans le {guidon}.","to have one's head in the handlebars"],["jeter l'éponge","to throw in the towel","Après trois échecs, il a jeté l'{éponge}.","to throw the sponge"],["la goutte d'eau qui fait déborder le vase","the last straw","Ce retard, c'est la {goutte} d'eau qui fait déborder le vase.","the drop that makes the vase overflow"],["il pleut des cordes","it's raining cats and dogs","Prends ton parapluie, il pleut des {cordes} !","it's raining ropes"],["ne pas être dans son assiette","to feel out of sorts","Je ne suis pas dans mon {assiette} aujourd'hui.","not to be in one's plate"],["avoir du pain sur la planche","to have a lot on one's plate","On a du {pain} sur la planche cette semaine.","to have bread on the board"],["faire d'une pierre deux coups","to kill two birds with one stone","En passant par Lyon, on fait d'une {pierre} deux coups.","to make two hits with one stone"],["avoir un coup de barre","to suddenly feel exhausted","Vers 15 heures, j'ai toujours un coup de {barre}.","to get a hit of the bar"],["être à côté de la plaque","to be way off the mark","Ta réponse est complètement à côté de la {plaque}.","to be beside the plate"],["passer du coq à l'âne","to jump from one topic to another","Il passe sans cesse du {coq} à l'âne.","to go from the rooster to the donkey"],["rouler sur l'or","to be rolling in money","Depuis qu'il a vendu sa boîte, il roule sur l'{or}.","to roll on gold"],["avoir les dents longues","to be very ambitious","Cette jeune avocate a les {dents} longues.","to have long teeth"],["mettre son grain de sel","to put one's two cents in","Il faut toujours qu'il mette son {grain} de sel.","to put in one's grain of salt"],["tourner autour du pot","to beat around the bush","Arrête de tourner autour du {pot} !","to turn around the pot"],["se serrer la ceinture","to tighten one's belt","Avec la crise, il faut se serrer la {ceinture}.","to tighten one's belt"],["donner sa langue au chat","to give up guessing","Je ne trouve pas, je donne ma {langue} au chat.","to give one's tongue to the cat"],["la moutarde lui monte au nez","to start losing one's temper","Quand il m'a insulté, la {moutarde} m'est montée au nez.","the mustard rises to one's nose"],["être aux anges","to be over the moon","Elle a eu son diplôme, elle est aux {anges}.","to be with the angels"],["en faire tout un fromage","to make a big fuss about it","Ce n'est qu'une rayure, n'en fais pas tout un {fromage} !","to make a whole cheese of it"],["couper la poire en deux","to meet halfway, to split the difference","On n'est pas d'accord sur le prix ; coupons la {poire} en deux.","to cut the pear in two"],["ça ne casse pas trois pattes à un canard","it's nothing to write home about","Le film ? Ça ne casse pas trois {pattes} à un canard.","it doesn't break three legs off a duck"],["avoir le cœur sur la main","to be very generous","Ma grand-mère a le {cœur} sur la main.","to have one's heart on one's hand"],["chercher la petite bête","to nitpick","Il cherche toujours la petite {bête}.","to look for the little beast"],["revenir à nos moutons","to get back to the point","Bon, revenons à nos {moutons}.","to come back to our sheep"],["en mettre sa main à couper","to bet one's life on it","C'est lui, j'en mettrais ma {main} à couper.","to put one's hand up to be cut off"],["avoir un trou de mémoire","to have a mental blank","Désolé, j'ai un {trou} de mémoire.","to have a memory hole"],["faire la tête","to sulk","Pourquoi tu fais la {tête} ?","to do the head"]],"faux":[["actuellement","currently","actually","en fait","{Actuellement}, je travaille à Lyon.","Currently, I work in Lyon."],["éventuellement","possibly, if need be","eventually","finalement","Je pourrais {éventuellement} venir samedi.","I could possibly come on Saturday."],["une librairie","a bookshop","a library","une bibliothèque","J'ai acheté ce roman dans une petite {librairie}.","I bought this novel in a small bookshop."],["sensible","sensitive","sensible","raisonnable","C'est un garçon très {sensible}.","He's a very sensitive boy."],["rester","to stay","to rest","se reposer","Je vais {rester} à la maison ce soir.","I'm going to stay at home tonight."],["une location","a rental","a location","un emplacement","La {location} d'une voiture coûte 40 € par jour.","Renting a car costs €40 a day."],["assister à","to attend","to assist","aider","Il a {assisté} à la conférence.","He attended the conference."],["une journée","a day (its duration)","a journey","un voyage","Quelle belle {journée} !","What a beautiful day!"],["un collège","a middle school","a college","la fac","Mon fils entre au {collège} en septembre.","My son starts middle school in September."],["blesser","to injure, to hurt","to bless","bénir","Il s'est {blessé} en jouant au foot.","He injured himself playing football."],["la monnaie","currency, small change","money","l'argent","Vous avez de la {monnaie} sur 20 euros ?","Do you have change for 20 euros?"],["un roman","a novel","a romance","une histoire d'amour","J'ai lu un {roman} de Zola.","I read a novel by Zola."],["prétendre","to claim","to pretend","faire semblant","Il {prétend} être médecin.","He claims to be a doctor."],["demander","to ask (for)","to demand","exiger","Je vais {demander} l'addition.","I'm going to ask for the bill."],["la lecture","reading","a lecture","un cours magistral","La {lecture} est mon passe-temps préféré.","Reading is my favourite pastime."],["un car","a coach (bus)","a car","une voiture","Nous sommes partis en {car} pour Barcelone.","We left for Barcelona by coach."],["large","wide","large","grand","Cette avenue est très {large}.","This avenue is very wide."],["achever","to finish, to complete","to achieve","réaliser","Il a {achevé} son roman en un an.","He finished his novel in a year."],["un raisin","a grape","a raisin","un raisin sec","J'adore le {raisin} blanc.","I love white grapes."],["la place","a square, a seat, room","a place","un endroit","On s'est retrouvés sur la {place} du marché.","We met in the market square."],["supporter","to put up with, to bear","to support","soutenir","Je ne {supporte} plus ce bruit.","I can't stand this noise any more."],["fastidieux","tedious","fastidious","méticuleux","Remplir ces formulaires est {fastidieux}.","Filling in these forms is tedious."],["une déception","a disappointment","a deception","une tromperie","Ce film a été une grosse {déception}.","This film was a big disappointment."],["un avertissement","a warning","an advertisement","une publicité","Il a reçu un dernier {avertissement}.","He received a final warning."],["formidable","great, wonderful","formidable (daunting)","redoutable","On a passé un séjour {formidable}.","We had a wonderful stay."],["une issue","an exit, an outcome","an issue","un problème","Cherchez l'{issue} de secours la plus proche.","Look for the nearest emergency exit."],["une veste","a jacket","a vest","un gilet","Mets ta {veste}, il fait frais.","Put your jacket on, it's chilly."]],"subj":[["être","to be",["sois","sois","soit","soyons","soyez","soient"]],["avoir","to have",["aie","aies","ait","ayons","ayez","aient"]],["aller","to go",["aille","ailles","aille","allions","alliez","aillent"]],["faire","to do, to make",["fasse","fasses","fasse","fassions","fassiez","fassent"]],["pouvoir","to be able to",["puisse","puisses","puisse","puissions","puissiez","puissent"]],["savoir","to know",["sache","saches","sache","sachions","sachiez","sachent"]],["vouloir","to want",["veuille","veuilles","veuille","voulions","vouliez","veuillent"]],["valoir","to be worth",["vaille","vailles","vaille","valions","valiez","vaillent"]],["venir","to come",["vienne","viennes","vienne","venions","veniez","viennent"]],["prendre","to take",["prenne","prennes","prenne","prenions","preniez","prennent"]],["devoir","to have to",["doive","doives","doive","devions","deviez","doivent"]],["recevoir","to receive",["reçoive","reçoives","reçoive","recevions","receviez","reçoivent"]],["boire","to drink",["boive","boives","boive","buvions","buviez","boivent"]],["croire","to believe",["croie","croies","croie","croyions","croyiez","croient"]],["voir","to see",["voie","voies","voie","voyions","voyiez","voient"]],["dire","to say",["dise","dises","dise","disions","disiez","disent"]]],"ps":[["Elle {fut} surprise par la nouvelle.","être","She was surprised by the news."],["Il {eut} soudain une idée.","avoir","He suddenly had an idea."],["Ils {firent} le tour du monde.","faire","They travelled around the world."],["Le roi {vint} à Paris au printemps.","venir","The king came to Paris in the spring."],["Elle {prit} son manteau et sortit.","prendre","She took her coat and went out."],["Il ne {put} retenir ses larmes.","pouvoir","He couldn't hold back his tears."],["Elle {sut} immédiatement qu'il mentait.","savoir","She knew at once that he was lying."],["Ils {durent} quitter le pays.","devoir","They had to leave the country."],["Il {mit} longtemps à répondre.","mettre","He took a long time to answer."],["« Non », {dit}-elle doucement.","dire","'No,' she said softly."],["Soudain, il {vit} une ombre derrière la porte.","voir","Suddenly he saw a shadow behind the door."],["Victor Hugo {naquit} à Besançon en 1802.","naître","Victor Hugo was born in Besançon in 1802."],["Molière {mourut} en 1673.","mourir","Molière died in 1673."],["Elle {vécut} jusqu'à cent ans.","vivre","She lived to be a hundred."],["Il {reçut} une lettre étrange.","recevoir","He received a strange letter."],["Personne ne le {crut}.","croire","Nobody believed him."],["Nous {allâmes} au bord de la mer.","aller","We went to the seaside."],["Elle {lut} la lettre deux fois.","lire","She read the letter twice."],["Il {but} un grand verre d'eau.","boire","He drank a large glass of water."],["Ils se {tinrent} la main en silence.","tenir","They held hands in silence."]],"prompts":[["Le télétravail : progrès ou piège ?","Essai argumenté. Donnez votre opinion avec au moins deux arguments et des exemples."],["Faut-il interdire les téléphones portables à l'école ?","Article d'opinion pour le journal de votre ville."],["Les réseaux sociaux nous rapprochent-ils ou nous isolent-ils ?","Contribution à un forum. Nuancez votre position."],["Rendre votre quartier plus vert","Lettre formelle au maire : proposez un projet concret et justifiez-le."],["Une expérience qui vous a fait changer d'avis","Récit au passé : utilisez imparfait, passé composé et plus-que-parfait."],["Faut-il limiter le tourisme de masse ?","Essai : présentez les avantages, les inconvénients, puis votre position."],["Un produit défectueux","Courriel de réclamation à un service client : exposez le problème et exigez une solution."],["L'IA va-t-elle remplacer les traducteurs ?","Essai argumenté avec des connecteurs logiques variés."],["Apprendre une langue étrangère dès la maternelle ?","Article pour un magazine de parents."],["La ville idéale de demain","Billet de blog : décrivez-la au conditionnel et au futur."]]}</script>
+<script>
+{
+/* ---------- helpers ---------- */
+const SA=!!document.getElementById('lb2-data');if(SA)document.documentElement.classList.add('sa');
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5;
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/DAY);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const norm=s=>String(s??'').normalize('NFC').toLowerCase().replace(/œ/g,'oe').replace(/[’‘`´]/g,"'").replace(/[«»"“”]/g,'').replace(/\s*'\s*/g,"'").replace(/\s+/g,' ').replace(/[\s?!.,;:…]+$/,'').trim();
+const deacc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const plain=s=>String(s||'').replace(/[{}]/g,'');
+const hl=s=>esc(s).replace(/\{([^}]+)\}/,'<mark>$1</mark>');
+const blank=s=>esc(s).replace(/\{([^}]+)\}/,(m,w)=>`<span class="blank" style="--w:${Math.max(3,Math.min(14,w.length))}ch"></span>`);
+const brace=s=>{const m=/\{([^}]+)\}/.exec(s||'');return m?m[1]:''};
+const rr=groups=>{const out=[];for(let i=0;;i++){let any=false;for(const g of groups)if(i<g.length){out.push(g[i]);any=true}if(!any)return out}};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+const IC={say:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',spark:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z"/></svg>'};
+
+/* ---------- decks ---------- */
+const DECKS=[
+ {k:'vocab',n:'Vocabulaire B2',no:1,c:'#FFCD00',i:'#1d1a00'},
+ {k:'conn',n:'Connecteurs logiques',no:6,c:'#6ECA97',i:'#0b2a1b'},
+ {k:'gram',n:'Grammaire',no:2,c:'#003CA6',i:'#fff'},
+ {k:'idiom',n:'Expressions idiomatiques',no:7,c:'#FA9ABA',i:'#3a0d1d'},
+ {k:'faux',n:'Faux amis',no:5,c:'#FF7E2E',i:'#2b1000'},
+ {k:'conj',n:'Conjugaison',no:3,c:'#837902',i:'#fff'},
+ {k:'mine',n:'Mes mots',no:13,c:'#6EC4E8',i:'#05263a'}];
+const DK=Object.fromEntries(DECKS.map(d=>[d.k,d]));
+const SUB={vocab:'Thèmes : société, travail, environnement, médias, sciences, émotions, verbes clés, nuances',conn:'Cause, conséquence, opposition, concession, but, condition',gram:'Subjonctif, hypothèses, relatifs, pronoms, accords, discours indirect',idiom:'Les expressions qui font sonner ton français naturel',faux:'Les pièges classiques pour anglophones',conj:'Subjonctif irrégulier et passé simple',mine:'Tes propres mots et ceux de l’Atelier'};
+const STATIONS=[['Châtelet','Châtelet',0,'B1'],['Cité','Cité',.04,'B1'],['Saint-Michel','St-Michel',.10,'B1+'],['Odéon','Odéon',.19,'B1+'],['Saint-Germain-des-Prés','St-Germain',.30,'B1+'],['Saint-Sulpice','St-Sulpice',.44,'B2−'],['Saint-Placide','St-Placide',.62,'B2−'],['Montparnasse','Montparnasse',.85,'B2']];
+
+/* ---------- state & storage ---------- */
+const LSK='ligneB2:v1';
+const fresh=()=>({v:1,cards:{},log:{},xp:0,best:{eclair:0},custom:[],settings:{newPerDay:15,size:20,goal:150,sound:true,auto:false,off:[]},updated:0});
+function migrate(o){const f=fresh();if(!o||typeof o!=='object')return f;return {...f,...o,settings:{...f.settings,...(o.settings||{})},best:{...f.best,...(o.best||{})},cards:o.cards&&typeof o.cards==='object'?o.cards:{},log:o.log&&typeof o.log==='object'?o.log:{},custom:Array.isArray(o.custom)?o.custom:[]}}
+let S;try{S=migrate(JSON.parse(localStorage.getItem(LSK)))}catch{S=fresh()}
+const DB={ref:null,synced:false,busy:false,pending:false,timer:0};
+function setSync(s){const e=$('#sync');e.className='sync '+(s==='ok'?'ok':s==='err'?'err':'');e.title=s==='ok'?'Progression synchronisée':s==='err'?'Erreur de synchronisation, sauvegarde locale':'Sauvegarde locale';$('#savewhere').textContent=s==='ok'?'dans ton compte Claude':'sur cet appareil'}
+function save(){S.updated=Date.now();try{localStorage.setItem(LSK,JSON.stringify(S))}catch{}queueRemote();renderTop()}
+function queueRemote(){if(!DB.ref||!DB.synced)return;clearTimeout(DB.timer);DB.timer=setTimeout(pushRemote,2000)}
+async function pushRemote(){if(DB.busy){DB.pending=true;return}DB.busy=true;try{await DB.ref.set(JSON.parse(JSON.stringify(S)));setSync('ok')}catch(e){setSync('err')}DB.busy=false;if(DB.pending){DB.pending=false;pushRemote()}}
+function merge(a,b){const newer=(a.updated||0)>=(b.updated||0)?a:b,older=newer===a?b:a,m=migrate(JSON.parse(JSON.stringify(newer)));
+ for(const [id,st] of Object.entries(older.cards||{})){const x=m.cards[id];if(!x||(st.last||0)>(x.last||0))m.cards[id]=st}
+ for(const [k,l] of Object.entries(older.log||{})){const x=m.log[k];if(!x||(l.n||0)+(l.xp||0)>(x.n||0)+(x.xp||0))m.log[k]=l}
+ m.xp=Math.max(a.xp||0,b.xp||0);m.best.eclair=Math.max(a.best?.eclair||0,b.best?.eclair||0);
+ const ids=new Set(m.custom.map(c=>c.id));for(const c of older.custom||[])if(!ids.has(c.id))m.custom.push(c);
+ m.updated=Math.max(a.updated||0,b.updated||0);return m}
+async function initSync(){const c=window.claude;if(!c?.use)return;try{const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+ DB.ref=db.doc('data/users/'+id+'/progress');
+ const to=setTimeout(()=>{if(!DB.synced)setSync('local')},10000);
+ DB.ref.onSnapshot(snap=>{if(snap.metadata?.fromCache&&!snap.exists)return;clearTimeout(to);const first=!DB.synced;DB.synced=true;
+  if(snap.exists){const r=snap.data();if(!first&&(r.updated||0)===(S.updated||0)){setSync('ok');return}
+   const m=merge(S,JSON.parse(JSON.stringify(r)));const changed=JSON.stringify(m)!==JSON.stringify(S);S=m;try{localStorage.setItem(LSK,JSON.stringify(S))}catch{}
+   if(changed&&DATA){buildCards();refresh()}
+   if((r.updated||0)<(S.updated||0)||JSON.stringify(m.cards)!==JSON.stringify(r.cards))queueRemote()}
+  else if(S.updated)queueRemote();
+  setSync('ok')},()=>setSync('err'))}catch(e){setSync('local')}}
+
+/* ---------- FSRS-5 scheduler ---------- */
+const W=[0.40255,1.18385,3.173,15.69105,7.1949,0.5345,1.4604,0.0046,1.54575,0.1192,1.01925,1.9395,0.11,0.29605,2.2698,0.2315,2.9898,0.51655,0.6621];
+const DECAY=-0.5,FACTOR=19/81;
+const Rof=(t,s)=>Math.pow(1+FACTOR*t/s,DECAY);
+const D0=g=>clamp(W[4]-Math.exp(W[5]*(g-1))+1,1,10);
+function sched(st,G,now){let s,d;
+ if(!st){s=W[G-1];d=D0(G)}
+ else{const t=Math.max(0,(now-st.last)/DAY),R=Rof(t,st.s);
+  if(t<1)s=st.s*Math.exp(W[17]*(G-3+W[18]));
+  else if(G===1)s=Math.min(st.s,W[11]*Math.pow(st.d,-W[12])*(Math.pow(st.s+1,W[13])-1)*Math.exp(W[14]*(1-R)));
+  else s=st.s*(1+Math.exp(W[8])*(11-st.d)*Math.pow(st.s,-W[9])*(Math.exp(W[10]*(1-R))-1)*(G===2?W[15]:1)*(G===4?W[16]:1));
+  d=clamp(W[7]*D0(4)+(1-W[7])*(st.d-W[6]*(G-3)*(10-st.d)/9),1,10)}
+ s=clamp(s,0.05,36500);return {s,d,ivl:G===1?0:Math.max(1,Math.round(s))}}
+function rate(c,G){const now=Date.now(),st=S.cards[c.id],r=sched(st,G,now);let ivl=r.ivl;if(ivl>=3)ivl=Math.round(ivl*(0.95+Math.random()*0.1));
+ S.cards[c.id]={s:+r.s.toFixed(3),d:+r.d.toFixed(3),due:today()+ivl,last:now,reps:(st?.reps||0)+1,lapses:(st?.lapses||0)+(G===1&&st?1:0)}}
+const fmtIvl=d=>d<1?'< 10 min':d<30?d+' j':d<365?Math.round(d/30.4)+' mois':(d/365).toFixed(1).replace('.',',')+' an';
+const stage=c=>{const st=S.cards[c.id];return !st?0:st.s<3?1:st.s<15?2:3};
+
+/* ---------- daily log, xp, streak ---------- */
+function L(){const k=today();return S.log[k]||(S.log[k]={n:0,ok:0,xp:0,nw:0,ms:0})}
+function addXP(x){S.xp+=x;L().xp+=x}
+function streak(){let n=0,d=today();const ok=k=>{const l=S.log[k];return l&&(l.n>=5||l.xp>=40)};if(!ok(d))d--;while(ok(d)){n++;d--}return n}
+const level=xp=>Math.floor(Math.sqrt(xp/40))+1;
+
+/* ---------- content ---------- */
+let DATA=null,CARDS=[],BYID={};
+function buildCards(){const out=[];
+ out.push(...rr(Object.entries(DATA.vocab).map(([th,a])=>a.map(e=>({id:'v:'+e[0],deck:'vocab',kind:'vocab',fr:e[0],en:e[1],ex:e[2],exEn:e[3],g:e[4],theme:th,cl:brace(e[2])})))));
+ out.push(...DATA.conn.map(e=>({id:'c:'+e[0],deck:'conn',kind:'conn',fr:e[0],en:e[1],ex:e[2],exEn:e[3],note:e[4],cat:e[5],cl:brace(e[2])})));
+ const gt={};DATA.gram.forEach(e=>(gt[e[0]]=gt[e[0]]||[]).push({id:'g:'+e[1],deck:'gram',kind:'gram',topic:e[0],q:e[1],a:e[2].split('|'),note:e[3],opts:e[4]||null}));
+ out.push(...rr(Object.values(gt)));
+ out.push(...DATA.idiom.map(e=>({id:'i:'+e[0],deck:'idiom',kind:'idiom',fr:e[0],en:e[1],ex:e[2],lit:e[3],cl:brace(e[2])})));
+ out.push(...DATA.faux.map(e=>({id:'f:'+e[0],deck:'faux',kind:'faux',fr:e[0],en:e[1],trap:e[2],trapFr:e[3],ex:e[4],exEn:e[5],cl:brace(e[4])})));
+ out.push(...rr([DATA.subj.map(e=>({id:'s:'+e[0],deck:'conj',kind:'subj',inf:e[0],en:e[1],forms:e[2]})),DATA.ps.map(e=>({id:'p:'+brace(e[0])+':'+e[1],deck:'conj',kind:'ps',ex:e[0],inf:e[1],exEn:e[2],cl:brace(e[0])}))]));
+ out.push(...S.custom.map(m=>({id:'m:'+m.id,deck:'mine',kind:'vocab',fr:m.fr,en:m.en,ex:/\{[^}]+\}/.test(m.ex||'')?m.ex:'',exPlain:plain(m.ex),exEn:m.exEn||'',g:'',theme:'Mes mots',cl:brace(m.ex)})));
+ out.forEach((c,i)=>c.ord=i);CARDS=out;BYID=Object.fromEntries(out.map(c=>[c.id,c]))}
+const ART=/^(le |la |les |l'|un |une |des )/;
+function vocabAnswers(fr){const b=fr.replace(/ quelqu'un$/,'').replace(/ qqn$/,''),set=new Set([fr,b,b.replace(ART,'')]),np=b.replace(/ (à|de|sur|avec)$/,'');set.add(np);set.add(np.replace(ART,''));return [...set]}
+const PRON=['je','tu','il','nous','vous','ils'];
+const subjFull=(p,f)=>{const l=subjLead(p,f);return l.endsWith("'")?l+f:l+' '+f};
+const subjLead=(p,f)=>p===0?(/^[aeiouhéèê]/i.test(f)?"que j'":'que je'):p===2?"qu'il":p===5?"qu'ils":'que '+PRON[p];
+function check(input,answers,kind){let u=norm(input);if(!u)return {r:'empty'};
+ if(kind==='subj')u=u.replace(/^(que |qu')?(je |j'|tu |il |elle |on |nous |vous |ils |elles )/,'');
+ let best={r:'wrong'};
+ for(const a0 of answers){const a=norm(a0);if(u===a)return {r:'ok'};
+  if(deacc(u)===deacc(a)){best={r:'accent'};continue}
+  if(ART.test(u)&&ART.test(a0)&&u.replace(ART,'')===norm(a0).replace(ART,'')){const gu=/^(le |un )/.test(u)?'m':/^(la |une )/.test(u)?'f':'',ga=/^(le |un )/.test(a)?'m':/^(la |une )/.test(a)?'f':'';if(gu&&ga&&gu!==ga){best={r:'gender'};continue}return {r:'ok'}}
+  if(best.r==='wrong'){const d=lev(deacc(u),deacc(a));if((d<=1&&a.length>=5)||(d<=2&&a.length>=10))best={r:'typo'}}}
+ return best}
+
+/* ---------- question builders ---------- */
+function distract(pool,correct,n=3){const seen=new Set([norm(correct)]),out=[];for(const p of shuffle(pool)){const k=norm(p);if(!k||seen.has(k))continue;seen.add(k);out.push(p);if(out.length>=n)break}return out}
+const kindPool=(c,f,map)=>CARDS.filter(x=>x.kind===c.kind&&x!==c&&f(x)).map(map);
+function poolV(c,key){let p=kindPool(c,x=>x.theme===c.theme,x=>x[key]);if(p.length<6)p=kindPool(c,()=>true,x=>x[key]);return p}
+const MCQ=(label,html,correct,wrongs,say)=>({type:'mcq',label,html,correct,say,opts:shuffle([{t:correct,ok:true},...wrongs.map(t=>({t,ok:false}))])});
+const TYP=(label,html,answers,o={})=>({type:'type',label,html,answers,...o});
+const gtag=c=>c.g?`<span class="tag">${c.g==='f'?'nom fém.':'nom masc.'}${/^les /.test(c.fr)?' pluriel':''}</span>`:'';
+const bigFr=(c,t=c.fr,md)=>`<div class="prow"><div class="big${md?' md':''}">${esc(t)}</div><button class="say" data-say="${esc(t)}" aria-label="Écouter">${IC.say}</button></div>`;
+const sent=s=>`<p class="sent">${blank(s)}</p>`;
+const sm=t=>` <button class="say sm" data-say="${esc(plain(t))}" aria-label="Écouter la phrase">${IC.say}</button>`;
+function makeQ(c,st){st=Math.max(1,st??stage(c));const r=Math.random();
+ switch(c.kind){
+ case 'vocab':
+  if(st===1)return r<.6?MCQ('Que veut dire ce mot ?',bigFr(c)+gtag(c),c.en,distract(poolV(c,'en'),c.en),c.fr):MCQ('Quel mot correspond ?',`<div class="big md">${esc(c.en)}</div>`,c.fr,distract(poolV(c,'fr'),c.fr));
+  if(c.ex&&(st===2||r<.35))return TYP('Complète la phrase',sent(c.ex)+`<p class="hint">≈ ${esc(st===2?c.en:c.exEn||c.en)}</p>`,[c.cl],{say:null,first:c.cl});
+  return TYP('Traduis en français',`<div class="big md">${esc(c.en)}</div><div style="margin-top:8px">${gtag(c)}</div>`,vocabAnswers(c.fr),{first:c.fr.replace(ART,'')});
+ case 'conn':
+  if(st===1)return MCQ('Quel connecteur convient ?',sent(c.ex),c.fr,distract(CARDS.filter(x=>x.kind==='conn'&&x.cat!==c.cat).map(x=>x.fr),c.fr));
+  return TYP('Complète avec le bon connecteur',sent(c.ex)+`<p class="hint">≈ ${esc(c.en)}</p>`,[c.cl,c.fr],{first:c.cl});
+ case 'gram':{const html=`<p class="sent">${esc(c.q).replace('___','<span class="blank" style="--w:6ch"></span>')}</p>`;
+  return c.opts?MCQ(c.topic,html,c.a[0],c.opts.filter(o=>o!==c.a[0])):TYP(c.topic+' · conjugue',html,c.a,{first:c.a[0]})}
+ case 'idiom':
+  if(st===1)return MCQ('Que veut dire cette expression ?',bigFr(c,c.fr,1),c.en,distract(CARDS.filter(x=>x.kind==='idiom'&&x!==c).map(x=>x.en),c.en),c.fr);
+  if(st===2)return MCQ('Quelle expression veut dire…',`<div class="big md">« ${esc(c.en)} »</div>`,c.fr,distract(CARDS.filter(x=>x.kind==='idiom'&&x!==c).map(x=>x.fr),c.fr));
+  return TYP('Complète l’expression',sent(c.ex)+`<p class="hint">≈ ${esc(c.en)}</p>`,[c.cl],{first:c.cl});
+ case 'faux':{const others=CARDS.filter(x=>x.kind==='faux'&&x!==c);
+  if(st===1)return MCQ('Que veut vraiment dire…',bigFr(c),c.en,[c.trap,...distract(others.map(x=>x.en),c.en,2).filter(x=>norm(x)!==norm(c.trap))].slice(0,3),c.fr);
+  if(st===2)return MCQ(`Comment dit-on « ${c.trap} » ?`,`<div class="big md">« ${esc(c.trap)} »</div><p class="hint">Attention au faux ami…</p>`,c.trapFr,[c.fr,...distract(others.map(x=>x.trapFr),c.trapFr,2)]);
+  return TYP('Complète la phrase',sent(c.ex)+`<p class="hint">≈ ${esc(c.en)}</p>`,[c.cl],{first:c.cl})}
+ case 'subj':{const p=Math.floor(Math.random()*6),f=c.forms[p];const html=`<p class="sent">${esc(subjLead(p,f))} <span class="blank" style="--w:7ch"></span> <span class="tag">${esc(c.inf)}</span></p><p class="hint">Subjonctif présent · ${esc(c.en)}</p>`;
+  if(st===1)return {...MCQ('Subjonctif présent',html,f,distract([...new Set(c.forms)],f)),person:p};
+  return {...TYP('Subjonctif présent',html,[f],{first:f}),person:p}}
+ case 'ps':{const html=`<p class="sent">${hl(c.ex)}</p><p class="hint">Passé simple : quel est l’infinitif ?</p>`;
+  if(st===1)return MCQ('Passé simple',html,c.inf,distract(CARDS.filter(x=>x.kind==='ps').map(x=>x.inf),c.inf));
+  return TYP('Passé simple · infinitif',html,[c.inf],{first:c.inf})}}}
+const HAS_INTRO=['vocab','conn','idiom','faux'];
+function introQ(c){let x='';
+ if(c.kind==='vocab')x=`${bigFr(c)}<div style="margin-top:8px">${gtag(c)}</div><p class="mean">${esc(c.en)}</p>`+((c.ex||c.exPlain)?`<div class="exs"><p>${c.ex?hl(c.ex):esc(c.exPlain)}${sm(c.ex||c.exPlain)}</p>${c.exEn?`<p class="tr">${esc(c.exEn)}</p>`:''}</div>`:'');
+ if(c.kind==='conn')x=`${bigFr(c,c.fr,1)}<p class="mean">${esc(c.en)}</p><div class="exs"><p>${hl(c.ex)}${sm(c.ex)}</p><p class="tr">${esc(c.exEn)}</p></div><p class="note">${esc(c.note)}</p>`;
+ if(c.kind==='idiom')x=`${bigFr(c,c.fr,1)}<p class="mean">${esc(c.en)}</p><div class="exs"><p>${hl(c.ex)}${sm(c.ex)}</p><p class="tr">Mot à mot : ${esc(c.lit)}</p></div>`;
+ if(c.kind==='faux')x=`${bigFr(c)}<p class="mean">= ${esc(c.en)} <span class="tag">≠ ${esc(c.trap)}</span></p><div class="exs"><p>${hl(c.ex)}${sm(c.ex)}</p><p class="tr">${esc(c.exEn)}</p></div><p class="note">« ${esc(c.trap)} » se dit <b>${esc(c.trapFr)}</b>.</p>`;
+ return {type:'intro',label:'Nouvelle carte',html:x,say:c.fr}}
+function reveal(c,Q){
+ switch(c.kind){
+ case 'vocab':return (c.ex||c.exPlain)?`<div class="exs"><p>${c.ex?hl(c.ex):esc(c.exPlain)}${sm(c.ex||c.exPlain)}</p>${c.exEn?`<p class="tr">${esc(c.exEn)}</p>`:''}</div>`:'';
+ case 'conn':return `<div class="exs"><p>${hl(c.ex)}</p><p class="tr">${esc(c.exEn)}</p></div><p class="note">${esc(c.en)} · ${esc(c.note)}</p>`;
+ case 'gram':return `<div class="exs"><p>${esc(c.q.replace(/\s*\([^)]*\)/g,'')).replace('___','<mark>'+esc(c.a[0])+'</mark>')}</p></div><p class="note">${esc(c.note)}</p>`;
+ case 'idiom':return `<p class="mean" style="margin-top:6px">${esc(c.fr)} = ${esc(c.en)}</p><div class="exs"><p>${hl(c.ex)}${sm(c.ex)}</p><p class="tr">Mot à mot : ${esc(c.lit)}</p></div>`;
+ case 'faux':return `<p class="note"><b>${esc(c.fr)}</b> = ${esc(c.en)}. Le piège « ${esc(c.trap)} » se dit <b>${esc(c.trapFr)}</b>.</p><div class="exs"><p>${hl(c.ex)}${sm(c.ex)}</p><p class="tr">${esc(c.exEn)}</p></div>`;
+ case 'subj':return `<div class="ptab">${c.forms.map((f,i)=>`<div class="${i===Q.person?'cur':''}"><span>${esc(subjLead(i,f))}</span>${subjLead(i,f).endsWith("'")?'':' '}${esc(f)}</div>`).join('')}</div>`;
+ case 'ps':return `<p class="note"><b>${esc(c.cl)}</b> → ${esc(c.inf)}</p><div class="exs"><p>${hl(c.ex)}</p><p class="tr">${esc(c.exEn)}</p></div>`}}
+function describe(c){switch(c.kind){
+ case 'vocab':return `the French word/expression "${c.fr}" (${c.en})${c.ex||c.exPlain?`, example: "${plain(c.ex||c.exPlain)}"`:''}`;
+ case 'conn':return `the French connector "${c.fr}" (${c.en}); usage note: ${c.note}; example: "${plain(c.ex)}"`;
+ case 'gram':return `this grammar exercise (${c.topic}): "${c.q}", correct answer "${c.a[0]}"; rule: ${c.note}`;
+ case 'idiom':return `the French idiom "${c.fr}" meaning "${c.en}" (literally "${c.lit}")`;
+ case 'faux':return `the false friend "${c.fr}", which means "${c.en}" and not "${c.trap}" ("${c.trap}" is "${c.trapFr}" in French)`;
+ case 'subj':return `the present subjunctive of "${c.inf}": ${c.forms.join(', ')}`;
+ case 'ps':return `the passé simple form "${c.cl}" (infinitive ${c.inf}) in "${plain(c.ex)}"`}}
+
+/* ---------- audio ---------- */
+let AC=null;
+function tone(seq){if(!S.settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;for(const [f,dt,dur,type,vol] of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0+dt);g.gain.linearRampToValueAtTime(vol||.07,t0+dt+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dt+dur);o.connect(g).connect(AC.destination);o.start(t0+dt);o.stop(t0+dt+dur+.05)}}catch{}}
+const SND={ok:()=>tone([[660,0,.12],[990,.07,.2]]),near:()=>tone([[540,0,.16],[600,.08,.14]]),bad:()=>tone([[196,0,.25,'triangle',.09]]),combo:()=>tone([[660,0,.1],[880,.07,.1],[1320,.14,.24]]),done:()=>tone([[523,0,.22],[659,.12,.22],[784,.24,.22],[1047,.36,.5]])};
+let TTS,SAMPLE;
+const capP=n=>{const c=window.claude;return c?.use?Promise.resolve(c.use(n)).catch(()=>null):Promise.resolve(null)};
+const ttsP=capP('tts').then(t=>(TTS=t||null)),sampleP=capP('sample').then(s=>(SAMPLE=s||null));
+function browserSay(t,slow){try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=slow?.72:.95;const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);return new Promise(r=>{u.onend=r;u.onerror=r;setTimeout(r,12000)})}catch{return Promise.resolve()}}
+async function say(t,slow,btn){t=plain(t);if(!t)return;btn?.classList.add('on');try{if(TTS){try{await TTS.speak(t,{language:'fr',rate:slow?.75:1});return}catch(e){if(e?.code==='not_granted')TTS=null;if(e?.code==='viewer_stopped')return}}await browserSay(t,slow)}finally{btn?.classList.remove('on')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.preventDefault();say(b.dataset.say,b.dataset.slow==='1',b)}});
+
+/* ---------- accent bar ---------- */
+const ACC=['é','è','ê','à','â','ç','î','ï','ô','û','ù','ë','œ','«','»'];
+let lastIn=null;document.addEventListener('focusin',e=>{if(e.target.matches('input.in,textarea.in'))lastIn=e.target});
+const accBar=(short)=>(short?ACC.slice(0,12).concat('œ'):ACC).map(a=>`<button type="button" data-acc="${a}" tabindex="-1">${a}</button>`).join('');
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-acc]'))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b||!lastIn||lastIn.disabled)return;const el=lastIn,s=el.selectionStart??el.value.length,en=el.selectionEnd??s,ch=b.dataset.acc+(b.dataset.acc==='«'?' ':'');el.value=el.value.slice(0,s)+ch+el.value.slice(en);el.focus();el.setSelectionRange(s+ch.length,s+ch.length);el.dispatchEvent(new Event('input',{bubbles:true}))});
+
+/* ---------- routing ---------- */
+const VIEWS=['accueil','revision','eclair','dictee','atelier','progres'];
+let VIEW='accueil';
+function go(v){if(location.hash!=='#'+v)location.hash=v;else route()}
+function route(){let v=location.hash.slice(1)||'accueil';if(!VIEWS.includes(v)||(SA&&v==='atelier'))v='accueil';if(v==='revision'&&!SES){location.replace('#accueil');return}
+ if(VIEW==='eclair'&&v!=='eclair'&&E.running)endEclair(true);
+ VIEW=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='revision'&&a.dataset.v==='accueil')));
+ if(!DATA)return;
+ if(v==='accueil')renderHome();if(v==='eclair'&&!E.running)eclairIntro();if(v==='dictee'&&!D.list.length)dictIntro();if(v==='atelier')renderAtelier();if(v==='progres')renderStats();
+ if(v!=='revision')scrollTo(0,0)}
+addEventListener('hashchange',route);
+function refresh(){renderTop();if(VIEW==='accueil')renderHome();if(VIEW==='progres')renderStats()}
+
+/* ---------- header ---------- */
+let DESK=null;
+function renderTop(){if(DESK?.app?.dock&&DATA){const d=counts().due;DESK.app.dock.setBadge(d?String(d):'').catch(()=>{})}$('#streak').textContent=streak();const p=Math.min(100,Math.round(100*(S.log[today()]?.xp||0)/S.settings.goal));const g=$('#goal');g.style.setProperty('--p',p);g.dataset.t=p+'%';g.title=`Objectif du jour : ${S.log[today()]?.xp||0} / ${S.settings.goal} XP`}
+
+/* ---------- home ---------- */
+function counts(){const t=today(),off=new Set(S.settings.off),r={};
+ for(const d of DECKS)r[d.k]={tot:0,nw:0,due:0,lrn:0,sol:0};
+ for(const c of CARDS){const x=r[c.deck],st=S.cards[c.id];x.tot++;if(!st)x.nw++;else{if(st.due<=t)x.due++;if(st.s>=21)x.sol++;else x.lrn++}}
+ let due=0,nw=0;for(const d of DECKS)if(!off.has(d.k)){due+=r[d.k].due;nw+=r[d.k].nw}
+ return {r,due,nw:Math.min(nw,Math.max(0,S.settings.newPerDay-(S.log[t]?.nw||0)))}}
+function mastery(){let p=0,n=0;for(const c of CARDS){if(c.deck==='mine')continue;n++;const st=S.cards[c.id];if(st)p+=Math.min(1,st.s/21)}return {p,n,f:n?p/n:0}}
+function curStation(f){let i=0;STATIONS.forEach((s,k)=>{if(f>=s[2])i=k});return i}
+function drawLine(){const svg=$('#line'),Wd=svg.clientWidth||640,narrow=Wd<560,H=narrow?160:210;svg.style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);
+ const m=mastery(),pad=narrow?14:22,padR=narrow?78:118,y=H-46,n=STATIONS.length,xs=STATIONS.map((s,i)=>pad+i*(Wd-pad-padR)/(n-1));
+ let ci=curStation(m.f),pos;if(ci===n-1)pos=xs[n-1];else{const a=STATIONS[ci][2],b=STATIONS[ci+1][2];pos=xs[ci]+(xs[ci+1]-xs[ci])*clamp((m.f-a)/(b-a),0,1)}
+ let o=`<line x1="${pad}" y1="${y}" x2="${xs[n-1]}" y2="${y}" stroke="#cf009e" stroke-opacity=".22" stroke-width="12" stroke-linecap="round"/><line x1="${pad}" y1="${y}" x2="${pos}" y2="${y}" stroke="#cf009e" stroke-width="12" stroke-linecap="round"/>`;
+ STATIONS.forEach((s,i)=>{const x=xs[i],past=i<=ci,term=i===n-1;
+  o+=`<circle cx="${x}" cy="${y}" r="${term?10:7.5}" fill="${term?'#cf009e':'#fff'}" stroke="#cf009e" stroke-width="${term?0:4}" ${past||term?'':'stroke-opacity=".45"'}/>`;
+  if(term)o+=`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Barlow Semi Condensed, Barlow, sans-serif">B2</text>`;
+  o+=`<text transform="translate(${x+4},${y-17}) rotate(-40)" font-family="Barlow Semi Condensed, Barlow, sans-serif" font-weight="${i===ci?700:600}" font-size="${narrow?13:16}" fill="currentColor" ${past||term?'':'opacity=".55"'}>${esc(narrow?s[1]:s[0])}</text>`;
+  o+=`<text x="${x}" y="${y+30}" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor" opacity=".6">${s[3]}</text>`});
+ o+=`<g transform="translate(${pos},${y})"><circle r="17" fill="#1b3a86" opacity=".18"><animate attributeName="r" values="13;22;13" dur="2.2s" repeatCount="indefinite"/></circle><rect x="-15" y="-11" width="30" height="22" rx="7" fill="#1b3a86" stroke="#fff" stroke-width="2"/><rect x="-9" y="-6" width="7" height="6" rx="1.5" fill="#fff"/><rect x="2" y="-6" width="7" height="6" rx="1.5" fill="#fff"/><circle cx="-6" cy="5" r="1.6" fill="#ffcd00"/><circle cx="6" cy="5" r="1.6" fill="#ffcd00"/></g>`;
+ svg.innerHTML=o}
+const lineRO=new ResizeObserver(()=>{if(VIEW==='accueil'&&DATA)drawLine()});lineRO.observe($('#line'));
+function renderHome(){const C=counts(),m=mastery(),ci=curStation(m.f);
+ $('#plaque').textContent=STATIONS[ci][0];
+ const last=STATIONS.length-1;
+ $('#next').innerHTML=ci<last?`Prochaine station : <b>${esc(STATIONS[ci+1][0])}</b> · encore ${Math.max(1,Math.ceil(STATIONS[ci+1][2]*m.n-m.p))} cartes solides. <span class="small" style="display:block;margin:2px 0 0">Une carte est « solide » quand tu la retiens 3 semaines.</span>`:'<b>Terminus : tu as atteint le niveau B2.</b> Continue tes révisions pour l’entretenir.';
+ drawLine();
+ $('#n-due').textContent=C.due;$('#n-new').textContent=C.nw;$('#n-xp').textContent=S.log[today()]?.xp||0;
+ const g=$('#go');g.disabled=false;const sz=S.settings.size;
+ if(C.due+C.nw>0){const n=Math.min(sz,C.due+C.nw);g.textContent=`Commencer · ${n} carte${n>1?'s':''}`;g.dataset.extra='0';$('#go-sub').textContent=C.due?`Environ ${Math.max(2,Math.round(n*0.3))} min. Les révisions passent avant les nouveautés.`:'Les nouvelles cartes alternent présentation et petits tests.'}
+ else{g.textContent='Session bonus · 10 nouvelles';g.dataset.extra='10';$('#go-sub').textContent='Tout est à jour pour aujourd’hui. Tu peux avancer en bonus.'}
+ const off=new Set(S.settings.off);
+ $('#decks').innerHTML=DECKS.map(d=>{const x=C.r[d.k];if(d.k==='mine'&&!x.tot)return '';const pc=v=>x.tot?100*v/x.tot:0;
+  return `<div class="deck${off.has(d.k)?' off':''}" style="--dc:${d.c};--di:${d.i}"><span class="roundel">${d.no}</span><div><h3>${esc(d.n)}</h3><div class="sub">${x.tot} cartes · ${x.due} à réviser · ${x.nw} nouvelles</div><div class="sub" style="font-size:13px">${esc(SUB[d.k])}</div></div><div class="bar" title="${x.sol} solides, ${x.lrn} en cours"><i style="width:${pc(x.sol)}%;background:${d.c}"></i><i style="width:${pc(x.lrn)}%;background:${d.c};opacity:.4"></i></div><label class="sw" title="Activer la ligne"><input type="checkbox" data-deck="${d.k}" ${off.has(d.k)?'':'checked'} aria-label="Activer ${esc(d.n)}"><span></span></label></div>`}).join('');
+ $('#tot').textContent=CARDS.length;$('#best-e').textContent='Record : '+(S.best.eclair||0)}
+$('#decks').addEventListener('change',e=>{const k=e.target.dataset.deck;if(!k)return;const off=new Set(S.settings.off);e.target.checked?off.delete(k):off.add(k);S.settings.off=[...off];save();renderHome()});
+$('#go').addEventListener('click',e=>startSession(+e.currentTarget.dataset.extra||0));
+$('#addf').addEventListener('submit',e=>{e.preventDefault();const fr=$('#add-fr').value.trim(),en=$('#add-en').value.trim();let ex=$('#add-ex').value.trim();if(!fr||!en)return;addCustom(fr,en,ex,'');e.target.reset();toast('Ajouté à « Mes mots »')});
+function addCustom(fr,en,ex,exEn){if(S.custom.some(c=>norm(c.fr)===norm(fr)))return false;const lem=fr.replace(ART,'').replace(/^(se |s')/,'');if(ex&&!/\{/.test(ex)){const i=ex.toLowerCase().indexOf(lem.toLowerCase());if(i>=0)ex=ex.slice(0,i)+'{'+ex.slice(i,i+lem.length)+'}'+ex.slice(i+lem.length)}
+ S.custom.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),fr,en,ex,exEn});buildCards();save();if(VIEW==='accueil')renderHome();return true}
+
+/* ---------- study session ---------- */
+let SES=null,CUR=null;
+function buildQueue(extra){const t=today(),off=new Set(S.settings.off),act=CARDS.filter(c=>!off.has(c.deck)),now=Date.now(),size=S.settings.size;
+ const ret=c=>{const s=S.cards[c.id];return Rof((now-s.last)/DAY,s.s)};
+ const due=act.filter(c=>S.cards[c.id]&&S.cards[c.id].due<=t).sort((a,b)=>ret(a)-ret(b));
+ const fr=rr(DECKS.map(d=>act.filter(c=>c.deck===d.k&&!S.cards[c.id]).sort((a,b)=>a.ord-b.ord)));
+ const allow=Math.max(0,S.settings.newPerDay-(S.log[t]?.nw||0));
+ let nNew=extra?Math.min(fr.length,extra):Math.min(fr.length,allow,due.length>=size?Math.ceil(size*.2):size-due.length);
+ const nDue=extra?0:Math.min(due.length,size-nNew);
+ const R=due.slice(0,nDue).map(c=>({c})),N=fr.slice(0,nNew).map(c=>({c,intro:HAS_INTRO.includes(c.kind)}));
+ const tot=R.length+N.length,pos=new Set(N.map((_,j)=>Math.floor((j+.5)*tot/N.length))),q=[];let i=0,j=0;
+ for(let k=0;k<tot;k++)q.push(pos.has(k)&&j<N.length?N[j++]:(i<R.length?R[i++]:N[j++]));return q}
+function startSession(extra){const q=buildQueue(extra);if(!q.length){toast('Aucune carte disponible : active une ligne.');return}
+ SES={q,i:0,combo:0,max:0,xp:0,ok:0,n:0,t0:Date.now(),retries:{},seen:new Set(),nw:0};go('revision');showItem()}
+function renderProgress(){const tot=SES.q.length,p=Math.min(100,100*SES.i/tot);$('#pfill').style.width=p+'%';$('#pdot').style.left=p+'%';const cb=$('#combo');cb.textContent='×'+SES.combo;cb.classList.toggle('hot',SES.combo>=5)}
+function showItem(){const it=SES.q[SES.i];if(!it){finish();return}const c=it.c;
+ if(!S.cards[c.id]&&!SES.seen.has(c.id)){SES.seen.add(c.id);L().nw++;SES.nw++}
+ CUR={it,Q:it.intro?introQ(c):makeQ(c,it.st),t:Date.now(),answered:false,hint:0};renderQ();renderProgress();
+ if(S.settings.auto&&CUR.Q.say&&(CUR.Q.type==='intro'||c.kind==='vocab'))browserSay(plain(CUR.Q.say))}
+function renderQ(){const {it,Q}=CUR,c=it.c,d=DK[c.deck];
+ let body='';
+ if(Q.type==='mcq')body=`<div class="opts">${Q.opts.map((o,i)=>`<button class="opt" data-o="${i}"><span class="n">${i+1}</span><span>${esc(o.t)}</span></button>`).join('')}</div>`;
+ if(Q.type==='type')body=`<form class="typ" id="tf" autocomplete="off"><input class="in" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…" aria-label="Ta réponse"><div class="acc">${accBar(1)}</div><div class="acts"><button type="button" class="btn ghost" id="hintb">Indice</button><button type="button" class="btn ghost" id="idk">Je ne sais pas</button><button class="btn primary grow" type="submit">Valider ⏎</button></div></form>`;
+ if(Q.type==='intro')body=`<div class="acts" style="margin-top:22px"><button class="btn ghost" id="known" style="flex:1">Je connais déjà <span class="tag">1</span></button><button class="btn primary" id="learn" style="flex:1">À apprendre <span class="tag" style="background:rgb(255 255 255/.25);color:#fff">⏎</span></button></div>`;
+ const sub=c.kind==='vocab'?c.theme:c.kind==='gram'?'':c.kind==='conn'?c.cat:'';
+ $('#stage').innerHTML=`<div class="qcard" id="qc" style="--dc:${d.c};--di:${d.i}"><div class="qhead"><span class="roundel">${d.no}</span><span class="lbl">${esc(Q.label)}</span><span>· ${esc(d.n)}${sub?' · '+esc(sub):''}</span></div>${Q.html}${body}</div><div id="fb"></div>`;
+ if(Q.type==='type'){const a=$('#ans');setTimeout(()=>a.focus({preventScroll:true}),30);$('#tf').addEventListener('submit',e=>{e.preventDefault();submitTyped()});$('#idk').onclick=()=>feedback('wrong','');$('#hintb').onclick=giveHint}
+ if(Q.type==='mcq')$$('.opt').forEach(b=>b.onclick=()=>pickOpt(+b.dataset.o));
+ if(Q.type==='intro'){$('#known').onclick=introKnown;$('#learn').onclick=introLearn}}
+function giveHint(){const a=$('#ans'),f=CUR.Q.first||CUR.Q.answers[0];CUR.hint++;const n=Math.min(f.length-1,CUR.hint*Math.max(1,Math.ceil(f.length/5)));a.value=f.slice(0,n);a.focus();if(CUR.hint>=3)$('#hintb').disabled=true}
+function submitTyped(){if(CUR.answered)return;const v=$('#ans').value;const r=check(v,CUR.Q.answers,CUR.it.c.kind);if(r.r==='empty'){$('#ans').focus();return}feedback(r.r,v)}
+function pickOpt(i){if(CUR.answered)return;const o=CUR.Q.opts[i];if(!o)return;$$('.opt').forEach((b,k)=>{b.disabled=true;if(CUR.Q.opts[k].ok)b.classList.add('good')});if(!o.ok)$$('.opt')[i].classList.add('bad');feedback(o.ok?'ok':'wrong',o.t)}
+function introKnown(){if(CUR.answered)return;CUR.answered=true;rate(CUR.it.c,4);addXP(2);SES.xp+=2;L().n++;L().ok++;SES.n++;SES.ok++;save();next()}
+function introLearn(){if(CUR.answered)return;CUR.answered=true;addXP(2);SES.xp+=2;const gap=2+Math.floor(Math.random()*2);SES.q.splice(Math.min(SES.q.length,SES.i+1+gap),0,{c:CUR.it.c,st:1});save();next()}
+function next(){SES.i++;showItem();scrollTo({top:0,behavior:'smooth'})}
+const VERD={ok:['Exact !','Parfait !','Bravo !','Impeccable !','Bien joué !'],accent:['Presque ! Attention aux accents.'],typo:['Presque ! Petite faute de frappe.'],gender:['Presque ! Attention au genre.'],wrong:['Pas tout à fait.','Raté, mais retiens-le !','Pas encore.']};
+const GR=[[1,'Encore','#d02638'],[2,'Difficile','#a85800'],[3,'Bien','#08845a'],[4,'Facile','#1b3a86']];
+function feedback(res,given){if(CUR.answered)return;CUR.answered=true;const c=CUR.it.c,Q=CUR.Q,ms=Date.now()-CUR.t,l=L();
+ const near=['accent','typo','gender'].includes(res);let g=res==='ok'?(CUR.hint?2:3):near?2:1;CUR.sug=g;
+ l.n++;l.ms+=Math.min(ms,60000);SES.n++;let xp;
+ if(res==='ok'){SES.combo++;SES.ok++;l.ok++;xp=10+Math.min(10,SES.combo-1)}else if(near){SES.ok++;l.ok++;xp=5}else{SES.combo=0;xp=1}
+ SES.max=Math.max(SES.max,SES.combo);addXP(xp);SES.xp+=xp;
+ if(res==='ok'){if([5,10,20,30].includes(SES.combo))SND.combo();else SND.ok()}else if(near)SND.near();else{SND.bad();$('#qc').classList.add('shake')}
+ const inp=$('#ans');if(inp){inp.disabled=true;inp.classList.add(res==='ok'?'good':near?'near':'bad');$$('#tf button').forEach(b=>b.disabled=true)}
+ const xf=document.createElement('div');xf.className='xpf';xf.textContent='+'+xp+' XP';$('#qc').append(xf);setTimeout(()=>xf.remove(),1000);
+ renderProgress();
+ const ans=Q.type==='mcq'?Q.correct:(Q.label==='Traduis en français'?c.fr:Q.answers[0]);
+ const col=res==='ok'?'var(--ok)':near?'var(--warn)':'var(--bad)';
+ const now=Date.now(),st=S.cards[c.id];
+ const ivs=GR.map(([G])=>sched(st,G,now).ivl);
+ $('#fb').innerHTML=`<div class="fb" style="--fc:${col}"><h3>${esc(rnd(VERD[res]||VERD.wrong))}</h3><div class="ans"><b>${esc(ans)}</b><button class="say" data-say="${esc(frSay(c,Q,ans))}" aria-label="Écouter">${IC.say}</button>${res!=='ok'&&given&&norm(given)!==norm(ans)?`<span class="yours">${esc(given)}</span>`:''}</div>${reveal(c,Q)}
+  <div class="acts"><button class="btn ghost" id="expl">${IC.spark} Explique-moi</button></div><div class="explain" id="explain" hidden></div>
+  <div class="grades">${GR.map(([G,n,gc],i)=>`<button class="gr${G===g?' sug':''}" data-g="${G}" style="--gc:${gc}">${n}<small>${fmtIvl(ivs[i])}</small></button>`).join('')}</div><p class="kbd">⏎ valide « ${GR[g-1][1]} » · touches 1 à 4 pour choisir</p></div>`;
+ $$('.gr').forEach(b=>b.onclick=()=>choose(+b.dataset.g));$('#expl').onclick=()=>explain(c,given,ans);
+ if(SAMPLE===null)$('#expl').hidden=true;
+ setTimeout(()=>$('#fb')?.scrollIntoView({block:'nearest',behavior:'smooth'}),60)}
+function frSay(c,Q,ans){switch(c.kind){case 'gram':return c.q.replace(/\s*\([^)]*\)/g,'').replace('___',c.a[0]).split('→').pop().replace(/[«»]/g,'').trim();case 'subj':return subjFull(Q.person,ans);case 'ps':case 'conn':return plain(c.ex);case 'faux':return Q.correct===c.trapFr?c.trapFr:c.fr;default:return c.fr}}
+function choose(G){if(!CUR?.answered||CUR.chosen)return;CUR.chosen=true;const c=CUR.it.c;rate(c,G);
+ if(G===1&&(SES.retries[c.id]||0)<2){SES.retries[c.id]=(SES.retries[c.id]||0)+1;SES.q.splice(Math.min(SES.q.length,SES.i+1+3+Math.floor(Math.random()*3)),0,{c,st:1})}
+ save();next()}
+async function explain(c,given,ans){const box=$('#explain'),b=$('#expl');box.hidden=false;b.disabled=true;box.textContent='Claude réfléchit…';
+ const s=SAMPLE===undefined?await Promise.race([sampleP,new Promise(r=>setTimeout(()=>r(null),8000))]):SAMPLE;
+ if(!s){box.textContent='Les explications de Claude ne sont pas disponibles ici. Ouvre Ligne B2 depuis Claude pour les activer.';return}
+ const prompt=`You are a warm, precise French tutor. The learner is moving from B1 to B2 and reads explanations in English.\nExplain ${describe(c)}.\n${given&&norm(given)!==norm(ans)?`The learner answered "${given}" instead of "${ans}"; say briefly why that is wrong.\n`:''}In at most 110 words: the meaning or rule, one common trap for learners, then 2 new example sentences in French, each followed by its English translation in parentheses. Plain text only: no markdown, no asterisks, no headings. Separate the parts with line breaks.`;
+ try{const r=await s(prompt,{modelTier:'default',onText:({text})=>{box.textContent=text}});box.textContent=r.text}
+ catch(e){box.textContent=e?.code==='rate_limited'?'Claude est très sollicité : réessaie dans un instant.':e?.code==='not_granted'?'L’accès à Claude a été refusé pour cette page.':'Explication indisponible pour le moment.';if(e?.code==='not_granted')SAMPLE=null}}
+function finish(){const dt=Math.round((Date.now()-SES.t0)/60000),acc=SES.n?Math.round(100*SES.ok/SES.n):0,tom=CARDS.filter(c=>S.cards[c.id]&&S.cards[c.id].due<=today()+1).length;SND.done();confetti();save();
+ $('#pfill').style.width='100%';$('#pdot').style.left='100%';
+ $('#stage').innerHTML=`<div class="done"><div class="plaque">Terminus</div><p style="font-size:19px;margin:16px 0 0">Session terminée. ${acc>=85?'Excellent travail !':acc>=65?'Belle progression !':'Les cartes difficiles reviendront bientôt : c’est normal.'}</p></div>
+ <div class="kpis"><div class="kpi m"><b>+${SES.xp}</b><span>XP gagnés</span></div><div class="kpi"><b>${acc}%</b><span>de réussite</span></div><div class="kpi"><b>×${SES.max}</b><span>meilleur combo</span></div><div class="kpi"><b>${SES.nw}</b><span>nouvelles cartes</span></div></div>
+ <div class="empty"><p style="margin:0 0 16px">${dt<1?'Moins d’une minute':dt+' min'} de pratique. Demain : <b>${tom}</b> carte${tom>1?'s':''} à réviser.</p><div class="acts" style="justify-content:center"><button class="btn primary" id="again">Encore une session</button><a class="btn ghost" href="#eclair">Mode Éclair</a><a class="btn ghost" href="#accueil">Accueil</a></div></div>`;
+ CUR=null;$('#again').onclick=()=>{const C=counts();startSession(C.due+C.nw?0:10)}}
+$('#quit').onclick=()=>{SES=null;CUR=null;go('accueil')};
+
+/* ---------- keyboard ---------- */
+addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;const tag=document.activeElement?.tagName,inIn=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';
+ if(VIEW==='revision'&&CUR){
+  if(CUR.answered){if(/^[1-4]$/.test(e.key)&&!inIn){e.preventDefault();choose(+e.key)}else if(e.key==='Enter'&&!e.target.closest?.('.gr,#expl,a')){e.preventDefault();choose(CUR.sug)}return}
+  if(CUR.Q.type==='mcq'&&/^[1-4]$/.test(e.key)&&!inIn){e.preventDefault();pickOpt(+e.key-1)}
+  if(CUR.Q.type==='intro'&&!inIn){if(e.key==='1'){e.preventDefault();introKnown()}if(e.key==='Enter'||e.key==='2'){e.preventDefault();introLearn()}}
+  if(e.key===' '&&!inIn&&CUR.Q.say){e.preventDefault();say(CUR.Q.say,false,$('#qc .say'))}}
+ if(VIEW==='eclair'&&E.running&&/^[1-4]$/.test(e.key)){e.preventDefault();epick(+e.key-1)}});
+
+/* ---------- confetti ---------- */
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=$('#confetti'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const cols=['#cf009e','#FFCD00','#6ECA97','#003CA6','#FA9ABA','#FF7E2E','#6EC4E8'];
+ const P=Array.from({length:140},()=>({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,w:6+Math.random()*7,h:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:rnd(cols)}));let f=0;
+ (function step(){x.clearRect(0,0,cv.width,cv.height);for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}if(++f<160)requestAnimationFrame(step);else x.clearRect(0,0,cv.width,cv.height)})()}
+
+/* ---------- Éclair ---------- */
+const E={running:false};
+function eclairIntro(){$('#eclair').innerHTML=`<div class="ebig"><h1>Éclair</h1><p>60 secondes pour enchaîner un maximum de bonnes réponses. Combo ×2 après 3 bonnes réponses, ×3 après 6, ×4 après 10. Une erreur coûte 3 secondes.</p><button class="btn dark xl" id="estart" style="max-width:340px">Lancer le chrono</button><p class="small" style="color:#1d1a00">Record : <b>${S.best.eclair||0}</b> · touches 1 à 4</p></div>`;$('#estart').onclick=startEclair}
+function eNext(){const studied=CARDS.filter(c=>S.cards[c.id]);for(let k=0;k<30;k++){const c=rnd(studied.length>=8&&Math.random()<.7?studied:CARDS);const q=makeQ(c,1);if(q.type==='mcq'&&q.opts.length>=3){E.cur={c,q};break}}
+ const {c,q}=E.cur,d=DK[c.deck];E.lock=false;
+ $('#eq').innerHTML=`<div class="qcard" style="--dc:${d.c};--di:${d.i}"><div class="qhead"><span class="roundel">${d.no}</span><span class="lbl">${esc(q.label)}</span></div>${q.html.replace(/<button class="say"[^]*?<\/button>/g,'')}<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-o="${i}"><span class="n">${i+1}</span><span>${esc(o.t)}</span></button>`).join('')}</div></div>`;
+ $$('#eq .opt').forEach(b=>b.onclick=()=>epick(+b.dataset.o))}
+function startEclair(){Object.assign(E,{running:true,score:0,combo:0,n:0,ok:0,missed:[],end:Date.now()+60000});
+ $('#eclair').innerHTML=`<div class="etop"><div><div class="small" style="color:#1d1a00;margin:0">Score</div><div class="escore" id="esc">0</div></div><div class="emeta"><span class="emult" id="emu">×1</span><div id="esec" style="margin-top:8px">60 s</div></div></div><div class="etime"><i id="ebar"></i></div><div id="eq"></div>`;
+ eNext();const tick=()=>{if(!E.running)return;const left=E.end-Date.now();if(left<=0){endEclair();return}$('#ebar').style.width=(left/600)+'%';$('#esec').textContent=Math.ceil(left/1000)+' s';requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+const emult=c=>c>=10?4:c>=6?3:c>=3?2:1;
+function epick(i){if(!E.running||E.lock)return;const {c,q}=E.cur,o=q.opts[i];if(!o)return;E.lock=true;E.n++;const bs=$$('#eq .opt');bs.forEach((b,k)=>{b.disabled=true;if(q.opts[k].ok)b.classList.add('good')});
+ if(o.ok){E.combo++;E.ok++;E.score+=10*emult(E.combo);SND[E.combo===3||E.combo===6||E.combo===10?'combo':'ok']()}else{bs[i].classList.add('bad');E.combo=0;E.end-=3000;E.missed.push({c,q});SND.bad()}
+ $('#esc').textContent=E.score;const mu=$('#emu');mu.textContent='×'+emult(E.combo);mu.animate?.([{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:220});
+ setTimeout(()=>{if(E.running)eNext()},o.ok?260:750)}
+function endEclair(silent){if(!E.running)return;E.running=false;const rec=E.score>(S.best.eclair||0);if(rec)S.best.eclair=E.score;const xp=Math.round(E.score/8);addXP(xp);save();if(silent)return;SND.done();if(rec&&E.score>0)confetti();
+ const seen=[...new Map(E.missed.map(m=>[m.c.id,m])).values()];
+ $('#eclair').innerHTML=`<div class="ebig" style="padding-bottom:10px"><div class="small" style="color:#1d1a00">${rec&&E.score?'Nouveau record !':'Temps écoulé'}</div><h1>${E.score}</h1><p>${E.ok} bonne${E.ok>1?'s':''} réponse${E.ok>1?'s':''} sur ${E.n} · +${xp} XP · record ${S.best.eclair}</p><div class="acts" style="justify-content:center"><button class="btn dark" id="eagain">Rejouer</button>${seen.length?`<button class="btn" id="esend" style="background:#fff">Envoyer ${seen.length} raté${seen.length>1?'s':''} en révision</button>`:''}</div></div>${seen.length?`<h2 class="cond" style="font-size:24px;margin-top:10px">À revoir</h2><div class="miss">${seen.map(({c,q})=>`<div><b>${esc(c.fr||c.inf||c.q||'')}</b><span>${esc(q.correct)}</span></div>`).join('')}</div>`:''}`;
+ $('#eagain').onclick=startEclair;const sb=$('#esend');if(sb)sb.onclick=()=>{let n=0;for(const {c} of seen){const st=S.cards[c.id];if(st){st.due=today();n++}else{rate(c,1);n++}}save();sb.disabled=true;sb.textContent=n+' carte'+(n>1?'s':'')+' ajoutée'+(n>1?'s':'')+' à la révision'}}
+
+/* ---------- Dictée ---------- */
+const D={list:[],i:0,res:[]};
+function dictIntro(){$('#dictee').innerHTML=`<div class="dhead"><h1>Dictée</h1></div><div class="empty"><p style="font-size:19px;margin:0 0 6px">Écoute, écris, compare.</p><p class="small" style="margin:0 0 20px">6 phrases tirées de tes cartes. Les mots justes, les accents oubliés et les mots manquants sont signalés.</p><button class="btn primary xl" id="dstart" style="max-width:340px">Commencer la dictée</button></div>`;$('#dstart').onclick=dictStart}
+function dictStart(){const src=CARDS.filter(c=>c.ex&&c.kind!=='gram');const studied=src.filter(c=>S.cards[c.id]);const pool=shuffle(studied.length>=6?studied:src);const seen=new Set();D.list=[];for(const c of pool){const t=plain(c.ex);if(seen.has(t))continue;seen.add(t);D.list.push({c,t,en:c.exEn||''});if(D.list.length>=6)break}D.i=0;D.res=[];dictShow()}
+function dictShow(){const it=D.list[D.i];if(!it){dictEnd();return}
+ $('#dictee').innerHTML=`<div class="dhead"><h1>Dictée</h1><span class="tag" style="font-size:15px">${D.i+1} / ${D.list.length}</span></div><div class="qcard" style="--dc:#6EC4E8"><div class="dplay"><button class="bigplay" id="dp" data-say="${esc(it.t)}" aria-label="Écouter la phrase"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><button class="btn ghost" data-say="${esc(it.t)}" data-slow="1">Plus lentement</button></div><textarea class="in" id="din" placeholder="Écris ce que tu entends…" aria-label="Ta dictée"></textarea><div class="acc">${accBar()}</div><div id="dres"></div><div class="acts"><button class="btn ghost" id="dskip">Afficher la phrase</button><button class="btn primary grow" id="dchk">Vérifier</button></div></div>`;
+ $('#dchk').onclick=()=>dictCheck(false);$('#dskip').onclick=()=>dictCheck(true);$('#din').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();dictCheck(false)}});setTimeout(()=>$('#dp').click(),250)}
+const wtok=s=>s.replace(/[«»]/g,' ').replace(/\s+([,.;:!?…])/g,'$1').trim().split(/\s+/).filter(Boolean);
+const wk=w=>deacc(norm(w)).replace(/[.,;:!?…"()]/g,''),wa=w=>norm(w).replace(/[.,;:!?…"()]/g,'');
+function lcs(a,b){const n=a.length,m=b.length,T=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=a[i]===b[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);const ops=[];let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){ops.push(['=',i,j]);i++;j++}else if(T[i+1][j]>=T[i][j+1])ops.push(['-',i++,-1]);else ops.push(['+',-1,j++])}while(i<n)ops.push(['-',i++,-1]);while(j<m)ops.push(['+',-1,j++]);return ops}
+function dictCheck(giveup){const it=D.list[D.i];if(it.done)return;it.done=true;const u=giveup?'':$('#din').value;const T=wtok(it.t),U=wtok(u);const ops=lcs(T.map(wk),U.map(wk));let ok=0,ac=0,h='';
+ for(const [op,i,j] of ops){if(op==='='){if(wa(T[i])===wa(U[j])){ok++;h+=`<span class="w w-ok">${esc(T[i])}</span> `}else{ac++;h+=`<span class="w w-acc" title="tu as écrit : ${esc(U[j])}">${esc(T[i])}</span> `}}else if(op==='-')h+=`<span class="w w-miss">${esc(T[i])}</span> `;else h+=`<span class="w w-extra">${esc(U[j])}</span> `}
+ const sc=T.length?Math.round(100*(ok+ac*.5)/T.length):0;D.res.push(sc);const xp=Math.round(sc/10);addXP(xp);save();sc>=90?SND.ok():sc>=60?SND.near():SND.bad();
+ $('#din').disabled=true;$('#dchk').textContent=D.i+1<D.list.length?'Phrase suivante':'Voir le bilan';$('#dchk').onclick=()=>{D.i++;dictShow()};$('#dskip').remove();
+ $('#dres').innerHTML=`<p class="diff">${h}</p><div class="legend"><span><i style="background:var(--oksoft)"></i>juste</span><span><i style="background:var(--warnsoft)"></i>accent ou orthographe</span><span><i style="background:var(--badsoft)"></i>manquant</span><span><i style="background:var(--soft)"></i>en trop</span></div><div class="exs"><p><b>${sc}%</b> · +${xp} XP</p>${it.en?`<p class="tr">${esc(it.en)}</p>`:''}</div>`;
+ setTimeout(()=>$('#dchk').focus(),50)}
+function dictEnd(){const avg=D.res.length?Math.round(D.res.reduce((a,b)=>a+b,0)/D.res.length):0;D.list=[];SND.done();if(avg>=90)confetti();
+ $('#dictee').innerHTML=`<div class="dhead"><h1>Dictée</h1></div><div class="empty"><div class="plaque" style="font-size:clamp(36px,8vw,60px)">${avg}%</div><p style="font-size:19px">Précision moyenne sur ${D.res.length} phrases.</p><div class="acts" style="justify-content:center"><button class="btn primary" id="dre">Nouvelle dictée</button><a class="btn ghost" href="#accueil">Accueil</a></div></div>`;$('#dre').onclick=dictStart}
+
+/* ---------- Atelier ---------- */
+const AT={p:0,bonus:[],busy:false};
+function pickBonus(){const st=CARDS.filter(c=>c.kind==='vocab'&&S.cards[c.id]);const pool=st.length>=3?st:CARDS.filter(c=>c.kind==='vocab');const conn=CARDS.filter(c=>c.kind==='conn'&&S.cards[c.id]);AT.bonus=[...shuffle(pool).slice(0,2),rnd(conn.length?conn:CARDS.filter(c=>c.kind==='conn'))].map(c=>({fr:c.fr,en:c.en}))}
+let atInit=false;
+function renderAtelier(){if(!atInit){atInit=true;$('#asel').innerHTML=DATA.prompts.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('');$('#asel').value=AT.p;if(!AT.bonus.length)pickBonus();$('#aacc').innerHTML=accBar();wc()}
+ const p=DATA.prompts[AT.p];$('#aprompt').innerHTML=`<h3>${esc(p[0])}</h3><p>${esc(p[1])}</p>`;$('#asel').value=AT.p;
+ const txt=norm($('#essay').value);$('#abonus').innerHTML=AT.bonus.map(b=>{const lem=norm(b.fr.replace(ART,'').replace(/ quelqu'un$/,'').replace(/^(se |s')/,''));const used=lem.includes(' ')?txt.includes(lem):txt.includes(lem.slice(0,Math.max(4,lem.length-2)));return `<span class="chip${used?' used':''}" title="${esc(b.en)}">${esc(b.fr)}</span>`}).join('')}
+function wc(){const n=($('#essay').value.match(/[\p{L}'’-]+/gu)||[]).length;$('#awc').textContent=n+' mot'+(n>1?'s':'');return n}
+$('#essay').addEventListener('input',()=>{wc();renderAtelier()});
+$('#anew').onclick=()=>{AT.p=(AT.p+1+Math.floor(Math.random()*(DATA.prompts.length-1)))%DATA.prompts.length;pickBonus();renderAtelier()};
+$('#asel').onchange=e=>{AT.p=+e.target.value;renderAtelier()};
+$('#acheck').onclick=correctEssay;
+function diffHtml(a,b){const A=a.split(/\s+/).filter(Boolean),B=b.split(/\s+/).filter(Boolean);if(A.length*B.length>250000)return esc(b);const ops=lcs(A.map(w=>norm(w)),B.map(w=>norm(w)));let h='',del=[],ins=[];const flush=()=>{if(del.length)h+=`<del>${esc(del.join(' '))}</del> `;if(ins.length)h+=`<ins>${esc(ins.join(' '))}</ins> `;del=[];ins=[]};for(const [op,i,j] of ops){if(op==='='){flush();h+=esc(B[j])+' '}else if(op==='-')del.push(A[i]);else ins.push(B[j])}flush();return h}
+async function correctEssay(){if(AT.busy)return;const text=$('#essay').value.trim(),n=wc();const R=$('#ares');
+ if(n<40){R.innerHTML='<h3 style="margin-top:0">Encore un peu…</h3><p>Écris au moins 40 mots pour une correction utile (l’épreuve du DELF B2 en demande 250).</p>';return}
+ AT.busy=true;$('#acheck').disabled=true;R.innerHTML='<div class="loading"><span class="spin"></span>Claude lit ton texte et prépare la correction…</div>';
+ const s=SAMPLE===undefined?await Promise.race([sampleP,new Promise(r=>setTimeout(()=>r(null),8000))]):SAMPLE;
+ if(!s){R.innerHTML='<h3 style="margin-top:0">Correction indisponible ici</h3><p>La correction par Claude fonctionne quand Ligne B2 est ouvert depuis Claude. En attendant, relis-toi avec cette grille : accords, temps du passé, subjonctif après les expressions de volonté et de doute, connecteurs variés.</p>';AT.busy=false;$('#acheck').disabled=false;return}
+ const p=DATA.prompts[AT.p];
+ const prompt=`You are an expert DELF B2 examiner and a kind, precise French writing coach. The learner is moving from B1 to B2. Write every explanation in English and every correction in French.
+Task given to the learner: "${p[0]}" (${p[1]})
+Bonus words the learner was asked to use: ${AT.bonus.map(b=>b.fr).join(', ')}
+Learner's text:
+<<<
+${text}
+>>>
+Return ONLY a JSON object with exactly these keys:
+{"cefr": one of "A2","B1","B1+","B2","B2+","C1",
+"score": integer 0-25 (DELF B2 written production style),
+"verdict": "two specific, encouraging sentences in English",
+"corrected": "the learner's full text with errors fixed, keeping their ideas, structure and voice (do not restyle)",
+"errors": [{"original":"exact wrong fragment from the text","correction":"fixed fragment","rule":"short English explanation"}],
+"upgrades": [{"from":"a correct but basic phrase from the text","to":"a richer B2 alternative in French","why":"short English reason"}],
+"bonus": [{"word":"bonus word","used":true,"ok":true,"comment":"short English comment"}],
+"vocab": [{"fr":"useful B2 word or expression for this topic","en":"English meaning","ex":"short French example sentence using it"}]}
+At most 8 errors (most important first), at most 4 upgrades, exactly 4 vocab items.`;
+ try{const o=await s.json(prompt,{modelTier:'default'});renderCorrection(o,text);addXP(50);save()}
+ catch(e){R.innerHTML=`<h3 style="margin-top:0">Oups</h3><p>${e?.code==='rate_limited'?'Claude est très sollicité. Réessaie dans une minute.':e?.code==='not_granted'?'L’accès à Claude a été refusé pour cette page.':'La correction a échoué. Réessaie.'}</p>`;if(e?.code==='not_granted')SAMPLE=null}
+ AT.busy=false;$('#acheck').disabled=false}
+function renderCorrection(o,orig){const A=x=>Array.isArray(x)?x:[];const R=$('#ares');const sc=clamp(Math.round(+o?.score||0),0,25);
+ const errs=A(o.errors).slice(0,8),ups=A(o.upgrades).slice(0,4),bon=A(o.bonus),voc=A(o.vocab).slice(0,6);
+ R.innerHTML=`<div class="score"><span class="lv">${esc(o.cefr||'?')}</span><span class="pt">${sc}<small> / 25</small></span></div><p>${esc(o.verdict||'')}</p>
+ ${o.corrected?`<h3>Texte corrigé</h3><div class="corr">${diffHtml(orig,String(o.corrected))}</div>`:''}
+ ${errs.length?`<h3>Erreurs à retenir</h3><div class="errs">${errs.map(e=>`<div class="err"><div class="t"><s>${esc(e.original)}</s> → <b>${esc(e.correction)}</b></div><p>${esc(e.rule)}</p></div>`).join('')}</div>`:''}
+ ${ups.length?`<h3>Pour sonner plus B2</h3><div class="errs">${ups.map(e=>`<div class="err"><div class="t">${esc(e.from)} → <b>${esc(e.to)}</b></div><p>${esc(e.why)}</p></div>`).join('')}</div>`:''}
+ ${bon.length?`<h3>Mots bonus</h3><div class="chips">${bon.map(b=>`<span class="chip${b.used&&b.ok?' used':''}" title="${esc(b.comment)}">${b.used?(b.ok?'✓ ':'~ '):'✗ '}${esc(b.word)}</span>`).join('')}</div>`:''}
+ ${voc.length?`<h3>Vocabulaire du sujet</h3><div class="errs">${voc.map((v,i)=>`<div class="vrow"><div><b>${esc(v.fr)}</b> · ${esc(v.en)}<p>${esc(v.ex)}</p></div><button class="btn ghost" data-v="${i}">+ Mes mots</button></div>`).join('')}</div>`:''}`;
+ $$('[data-v]',R).forEach(b=>b.onclick=()=>{const v=voc[+b.dataset.v];const ok=addCustom(String(v.fr||''),String(v.en||''),String(v.ex||''),'');b.disabled=true;b.textContent=ok?'Ajouté':'Déjà là'});
+ R.scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ---------- Progrès ---------- */
+function renderStats(){const t=today(),C=counts(),m=mastery();let n30=0,ok30=0;for(let d=t-29;d<=t;d++){const l=S.log[d];if(l){n30+=l.n;ok30+=l.ok}}
+ const learned=Object.keys(S.cards).filter(k=>BYID[k]).length,sol=CARDS.filter(c=>S.cards[c.id]?.s>=21).length,lv=level(S.xp),nx=40*lv*lv;
+ $('#ph-sub').textContent=`Station ${STATIONS[curStation(m.f)][0]} · ${Math.round(m.f*100)}% du trajet · niveau ${lv} (${S.xp} / ${nx} XP pour le niveau ${lv+1})`;
+ $('#skpi').innerHTML=`<div class="kpi m"><b>${streak()}</b><span>jours de série</span></div><div class="kpi"><b>${n30?Math.round(100*ok30/n30)+'%':'–'}</b><span>rétention · 30 jours</span></div><div class="kpi"><b>${learned}</b><span>cartes vues sur ${CARDS.length}</span></div><div class="kpi"><b>${sol}</b><span>cartes solides</span></div>`;
+ const start=t-7*17-((new Date().getDay()+6)%7);let h='';for(let d=start;d<=t;d++){const n=S.log[d]?.n||0;h+=`<i class="${n>=60?'l4':n>=30?'l3':n>=10?'l2':n>0?'l1':''}" title="${new Date(d*DAY).toISOString().slice(0,10)} · ${n} réponses"></i>`}$('#heat').innerHTML=h;
+ const fc=Array.from({length:14},(_,i)=>0);for(const c of CARDS){const st=S.cards[c.id];if(!st)continue;const k=Math.max(0,st.due-t);if(k<14)fc[k]++}const mx=Math.max(1,...fc);const dn=['dim','lun','mar','mer','jeu','ven','sam'];
+ $('#fcast').innerHTML=fc.map((v,i)=>`<div><b>${v||''}</b><i style="height:${Math.round(100*v/mx)}%"></i><span>${i===0?'auj.':dn[new Date((t+i)*DAY).getUTCDay()]}</span></div>`).join('');
+ $('#dmast').innerHTML=DECKS.filter(d=>C.r[d.k].tot).map(d=>{const x=C.r[d.k],pc=v=>100*v/x.tot;return `<div class="drow"><span><b>${esc(d.n)}</b></span><div class="bar"><i style="width:${pc(x.sol)}%;background:var(--mag)"></i><i style="width:${pc(x.lrn)}%;background:#f7b8e4"></i></div><span style="text-align:right">${Math.round(pc(x.sol))}%</span></div>`}).join('');
+ $('#s-new').value=S.settings.newPerDay;$('#s-size').value=S.settings.size;$('#s-goal').value=S.settings.goal;$('#s-sound').checked=S.settings.sound;$('#s-auto').checked=S.settings.auto;
+ $('#sv-info').textContent=SA?'Cette version iPhone fonctionne hors ligne. Pour retrouver ta progression dans la version Claude (et inversement), échange un code de synchronisation.':DB.synced?'Ta progression est enregistrée dans ton compte Claude. Pour la partager avec l’app iPhone, échange un code de synchronisation.':'Ta progression est enregistrée sur cet appareil. Pour la partager avec un autre appareil, échange un code de synchronisation.';
+ $('#sv-last').textContent=S.syncAt?'Dernière synchronisation : '+new Date(S.syncAt).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):''}
+for(const [id,k] of [['s-new','newPerDay'],['s-size','size'],['s-goal','goal']])$('#'+id).addEventListener('change',e=>{S.settings[k]=+e.target.value;save()});
+for(const [id,k] of [['s-sound','sound'],['s-auto','auto']])$('#'+id).addEventListener('change',e=>{S.settings[k]=e.target.checked;save()});
+const b64=u=>{let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(b)};
+async function makeCode(){const json=JSON.stringify({...S,syncAt:Date.now()});try{const buf=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return 'LB2:'+b64(new Uint8Array(buf))}catch{return json}}
+async function readCode(t){t=t.trim();if(/^LB2:/.test(t)){const bin=atob(t.slice(4).replace(/\s+/g,''));const u=Uint8Array.from(bin,c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}return JSON.parse(t)}
+$('#exp').onclick=async()=>{const code=await makeCode();try{await navigator.clipboard.writeText(code);S.syncAt=Date.now();save();renderStats();toast('Code copié : colle-le sur l’autre appareil')}catch{$('#imp').value=code;$('#imp').select();toast('Copie automatique impossible : le code est sélectionné ci-dessous')}};
+$('#impb').onclick=async()=>{try{const o=await readCode($('#imp').value);if(!o||typeof o!=='object'||!o.cards)throw 0;const before=Object.keys(S.cards).length;S=merge(S,migrate(o));S.updated=Date.now();S.syncAt=Date.now();buildCards();save();$('#imp').value='';renderStats();const n=Object.keys(S.cards).length;toast(`Synchronisé : ${n} cartes${n>before?` (+${n-before})`:''}`)}catch{toast('Code invalide ou incomplet')}};
+let rstT=0;$('#rst').onclick=e=>{const b=e.currentTarget;if(!rstT){b.textContent='Confirmer : tout effacer ?';b.style.background='var(--bad)';b.style.color='#fff';rstT=setTimeout(()=>{rstT=0;b.textContent='Tout réinitialiser';b.style.background='';b.style.color=''},4000);return}clearTimeout(rstT);rstT=0;const keep=S.settings;S=fresh();S.settings=keep;buildCards();save();b.textContent='Tout réinitialiser';b.style.background='';b.style.color='';renderStats();toast('Progression réinitialisée')};
+
+/* ---------- desktop app ---------- */
+function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+ const rr=(X,Y,W,H,R)=>{x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()};
+ rr(24,24,208,208,48);x.fillStyle='#1b3a86';x.fill();
+ rr(36,36,184,184,38);x.lineWidth=5;x.strokeStyle='rgba(255,255,255,.92)';x.stroke();
+ x.fillStyle='#fff';x.font='700 96px "Barlow Semi Condensed", Barlow, "Helvetica Neue", Arial, sans-serif';x.textAlign='center';x.textBaseline='alphabetic';x.fillText('B2',128,138);
+ x.lineCap='round';x.lineWidth=14;x.strokeStyle='#cf009e';x.beginPath();x.moveTo(62,172);x.lineTo(194,172);x.stroke();
+ for(const px of [62,106,150]){x.beginPath();x.arc(px,172,8,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=4;x.strokeStyle='#cf009e';x.stroke()}
+ x.beginPath();x.arc(194,172,13,0,7);x.fillStyle='#cf009e';x.fill();
+ return c.toDataURL('image/png')}
+async function initDesktop(){const d=await capP('desktop');if(!d)return;DESK=d;
+ if(d.app){document.documentElement.classList.add('app');
+  try{await document.fonts?.ready}catch{}
+  d.app.dock.setIcon(drawIcon()).catch(()=>{});
+  try{if(await d.os?.platform?.()==='darwin'){document.documentElement.classList.add('mac');await d.window.setOptions({titleBarStyle:'hiddenInset',dragHeight:60,minWidth:420,minHeight:560})}}catch{}
+  renderTop();return}
+ const b=$('#inst');
+ const offer=st=>{if(st==='opened'||st==='cancelled')return;const open=st==='installed'&&d.install.open;
+  if(open||st==='available'){b.hidden=false;b.querySelector('span').textContent=open?'Ouvrir l’app':'Installer l’app';b.title=open?'Ouvrir Ligne B2 dans sa propre fenêtre':'Installer Ligne B2 comme une app sur cet ordinateur';
+   b.onclick=()=>d.install[open?'open':'request']().then(r=>{if(r==='failed')toast('L’installation a échoué. Réessaie.');offer(r)},()=>toast('Installation impossible pour le moment'))}
+  else b.hidden=true};
+ try{offer(await d.install.state())}catch{}}
+
+/* ---------- boot ---------- */
+function start(hd){
+ if(hd&&typeof hd==='object'){if(typeof hd.draft==='string'&&hd.draft)$('#essay').value=hd.draft;if(Number.isInteger(hd.p))AT.p=hd.p}
+ window.claude?.hot?.snapshot?.(()=>({draft:$('#essay').value,p:AT.p}));
+ renderTop();route();
+ (SA?Promise.resolve(JSON.parse(document.getElementById('lb2-data').textContent)):fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})).then(d=>{DATA=d;AT.p=clamp(AT.p,0,d.prompts.length-1);buildCards();route();renderTop()}).catch(()=>{$('#next').textContent='Impossible de charger le cours. Recharge la page.'});
+ initSync();initDesktop()}
+const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
